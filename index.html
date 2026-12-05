@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Analogt foto</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Analogt foto">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#6450A1">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --violet:#6450A1; --pink:#BF5892; --brick:#A84222; --red:#E31F26;
+  --paper:#F3F2EF; --ink:#222120; --plum:#3A1830; --plum-ink:#1E0C17; --soft:#DCD6EE; --brick-soft:#F3DCD3;
+  --dark:#121212; --dark-2:#1E1E1E; --dark-line:#333; --cell:220px;
+  --ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;
+  --title:Optima,"Avenir Next",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;border-radius:0}
+html,body{margin:0;height:100%}
+body{font-family:var(--ui);font-size:14px;line-height:1.45;color:var(--ink);background:var(--pink);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:0}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.hidden{display:none!important}
+
+#app{display:grid;grid-template-columns:248px 1fr;height:100vh;height:100dvh}
+aside{background:var(--violet);color:#fff;overflow-y:auto;padding:22px 14px 30px;display:flex;flex-direction:column;gap:18px}
+.brand{padding:0 8px}
+.brand h1{font-family:var(--title);font-weight:700;font-size:26px;line-height:1;margin:0}
+.brand .count{color:var(--soft);font-size:13px;margin-top:6px}
+.grp h2{font-size:12px;font-weight:600;color:var(--soft);margin:0 8px 6px}
+.nav{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;text-align:left;padding:7px 8px}
+.nav:hover{background:rgba(255,255,255,.1)}
+.nav.on{background:var(--paper);color:#3F2F7A}
+.nav .n{margin-left:auto;opacity:.75;font-size:13px}
+.nav.sub{padding-left:24px;font-size:13px}
+.sw{width:9px;height:9px;flex:none;outline:1px solid rgba(255,255,255,.75)}
+.badge{margin-left:auto;background:var(--red);color:#fff;padding:0 7px;font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 8px}
+.chip{border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;padding:3px 11px;font-size:13px}
+.chip.on{background:var(--pink);border-color:var(--pink);font-weight:600}
+.foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.25);padding:14px 8px 0;font-size:13px;color:var(--soft)}
+
+main{display:flex;flex-direction:column;min-width:0;height:100vh;height:100dvh}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 22px;background:var(--brick);color:#fff}
+.vtitle{font-weight:600;font-size:15px}
+.vtitle small{color:var(--brick-soft);font-weight:400;margin-left:6px;font-size:14px}
+.search{flex:1 1 240px;max-width:420px;display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);padding:8px 12px}
+.search input{border:0;outline:0;flex:1;background:none;min-width:0}
+.spacer{flex:1}
+.tbtn{border:1px solid rgba(255,255,255,.65);background:transparent;color:#fff;padding:7px 12px;font-size:13px}
+#selBtn{padding:5px 8px;font-size:9px}
+.tbtn.on{background:#fff;color:var(--brick);font-weight:600}
+.size{display:flex;align-items:center;gap:8px;color:var(--brick-soft)}
+.size input{width:130px;accent-color:#fff}
+#gridwrap{flex:1;overflow-y:auto;padding:22px;-webkit-overflow-scrolling:touch}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cell),1fr));gap:18px 14px}
+.cell{position:relative;cursor:pointer;border:0;padding:0;background:none;text-align:left;display:block;width:100%}
+.frame{aspect-ratio:3/2;background:rgba(0,0,0,.12);overflow:hidden;position:relative}
+.frame img{width:100%;height:100%;object-fit:contain;display:block}
+body.fill .frame img{object-fit:cover}
+.cell:hover .frame{outline:2px solid var(--plum-ink)}
+.cell.sel .frame{outline:3px solid var(--violet)}
+.rot{position:absolute;right:6px;bottom:6px;width:32px;height:32px;background:rgba(0,0,0,.55);color:#fff;display:none;place-items:center;cursor:pointer}
+.rot:hover{background:var(--violet)}
+.who{position:absolute;left:0;right:0;bottom:0;display:block;padding:6px 4px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;background:linear-gradient(transparent,rgba(0,0,0,.5));color:#fff;font-size:9px;line-height:1.15;font-weight:500;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.who b{font-weight:inherit}.who b+b::before{content:", "}
+@media (max-width:820px){ .who{font-size:7px;padding:5px 3px 1px;letter-spacing:.1px} .fav svg{width:8px;height:8px} }
+#vexp{position:absolute;right:74px;bottom:calc(var(--stripH,66px) + 1px);z-index:3;border:0;background:none;color:rgba(255,255,255,.55);padding:4px 6px;cursor:pointer}#vexp:hover{color:#fff}
+#vwho{position:absolute;right:108px;bottom:calc(var(--stripH,66px) + 4px);z-index:3;border:0;background:none;color:rgba(255,255,255,.7);font-size:12px;padding:4px 6px;max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.cantag #vwho{cursor:pointer}body.cantag #vwho:hover{color:#fff}
+body.cantag .cell:hover .rot{display:grid}
+.fav{position:absolute;top:0;right:0;width:48px;height:48px;display:none;align-items:flex-start;justify-content:flex-end;padding:2px 2px 0 0;box-sizing:border-box;color:#fff;cursor:pointer;z-index:2;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.fav svg{width:9px;height:9px}
+.fav svg{fill:none}
+.cell:hover .fav,.fav.on{display:flex}
+.fav.on{color:#E31F26}.fav.on svg{fill:currentColor}
+@media (hover:none){ .fav{display:flex;opacity:.8} .fav.on{opacity:1} }
+body.selecting .fav:not(.on),body.rotating .fav:not(.on){display:none}
+#vfav{position:absolute;right:42px;bottom:calc(var(--stripH,66px) + 1px);z-index:3;border:0;background:none;color:rgba(255,255,255,.55);padding:4px 6px;cursor:pointer}
+#vfav svg{width:18px;height:18px;fill:none}#vfav:hover{color:#fff}
+#vfav.on{color:#E31F26}#vfav.on svg{fill:currentColor}
+body.rotating .rot{display:grid;background:var(--violet)}
+body.selecting .rot{display:none!important}
+body.rotating .cell .frame{outline:2px dashed rgba(255,255,255,.55)}
+#rotbar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--violet);color:#fff;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:21;max-width:calc(100vw - 20px)}
+#rotbar button{border:0;background:#fff;color:var(--violet);padding:8px 14px;font-weight:600}
+#vrot{position:absolute;right:10px;bottom:calc(var(--stripH,66px) + 2px);z-index:3;border:0;background:none;color:rgba(255,255,255,.45);padding:4px 6px;cursor:pointer}
+#vrot:hover{color:#fff}
+.edge{display:flex;justify-content:space-between;gap:6px;font-family:var(--title);font-size:12px;color:var(--plum);padding-top:5px;white-space:nowrap;overflow:hidden}
+.edge .p{color:var(--plum-ink);overflow:hidden;text-overflow:ellipsis}
+.tick{position:absolute;top:8px;left:8px;width:24px;height:24px;border:2px solid #fff;background:rgba(0,0,0,.25);display:none;place-items:center}
+body.selecting .tick{display:grid}
+.cell.sel .tick{background:var(--violet);border-color:var(--violet)}
+.tick svg{opacity:0}.cell.sel .tick svg{opacity:1}
+.ftile{display:grid;place-items:center;background:rgba(0,0,0,.18)}
+.ftile img{position:absolute;inset:0;opacity:.55}
+.ftile span{position:relative;color:#fff;font-family:var(--title);font-size:18px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.5);padding:0 10px;text-align:center}
+.cell.folder:hover .ftile img{opacity:.75}
+.phead{grid-column:1/-1;font-family:var(--title);font-weight:700;font-size:20px;color:var(--plum-ink);padding:14px 0 0;scroll-margin-top:56px}
+.phead:first-child{padding-top:0}
+#timeline{position:sticky;top:-22px;z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-22px -22px 14px;padding:10px 22px;background:var(--pink)}
+#timeline::-webkit-scrollbar{display:none}
+#timeline button{flex:none;border:1px solid var(--plum-ink);background:transparent;color:var(--plum-ink);padding:6px 12px;font-size:13px;font-weight:600}
+#timeline button.on{background:var(--violet);border-color:var(--violet);color:#fff}
+#timeline button.m{font-weight:400;border-color:rgba(30,12,23,.4)}
+#timeline button.pp{border-radius:0;background:rgba(255,255,255,.55);border-color:transparent}
+#timeline button.pp.on{background:var(--violet);color:#fff}
+#timeline .tlsep{flex:none;width:1px;background:rgba(30,12,23,.3);margin:2px 4px}
+.tlsep{flex:none;width:1px;background:rgba(30,12,23,.3);margin:4px 4px}
+.empty{grid-column:1/-1;padding:60px 0;text-align:center;color:var(--plum)}
+.empty b{display:block;color:var(--plum-ink);font-size:16px;margin-bottom:4px}
+#loading{position:fixed;inset:0;display:grid;place-items:center;align-content:center;background:var(--violet);color:#fff;z-index:90;font-family:var(--title);font-size:22px;text-align:center;padding:20px}
+#loading small{display:block;font-family:var(--ui);font-size:14px;color:var(--soft);margin-top:8px}
+
+/* selection bar + menus */
+#selbar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--violet);color:#fff;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:4px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:20;white-space:nowrap;max-width:calc(100vw - 20px);overflow-x:auto}
+#selbar .lbl{font-weight:600;margin-right:8px}
+#selbar button{border:0;background:none;color:#fff;padding:8px 11px}
+#selbar button:hover{background:rgba(255,255,255,.14)}
+.menu{max-height:70vh;overflow-y:auto;position:fixed;background:#fff;color:var(--ink);border:1px solid #D8D5CF;box-shadow:0 12px 30px rgba(0,0,0,.2);padding:6px;z-index:60;min-width:220px}
+.menu .hd{font-size:12px;color:#6B6863;padding:6px 10px 4px}
+.menu button{display:flex;width:100%;border:0;background:none;text-align:left;padding:8px 10px;gap:9px;align-items:center}
+.menu button:hover{background:#E8E6E1}
+.menu .row{display:flex;gap:6px;padding:6px}
+.menu select,.menu input{border:1px solid #D8D5CF;padding:7px 8px;background:#fff;flex:1}
+.menu .ok{background:var(--violet);color:#fff;justify-content:center;margin-top:4px}
+.menu .sw{outline:0}
+
+/* viewer: fullscreen slideshow */
+#viewer{--stripH:10px;position:fixed;inset:0;background:#000;color:#EDEDED;z-index:40;display:flex;flex-direction:column;touch-action:pan-y}
+#stage{flex:1;min-height:0;display:grid;place-items:center;padding:8px 8px 4px;position:relative;overflow:hidden;touch-action:none}
+#big{transform-origin:0 0;will-change:transform}
+#viewer.zoomed #big{cursor:grab}#viewer.zoomed #big:active{cursor:grabbing}
+#lamp{position:absolute;inset:0;background:#fff8e6;opacity:0;pointer-events:none}
+.slide-old{pointer-events:none}
+#big,.slide-old{position:absolute;left:8px;right:8px;top:8px;bottom:4px;width:calc(100% - 16px);height:calc(100% - 12px);object-fit:contain;user-select:none;-webkit-user-select:none}
+.ov{background:rgba(0,0,0,.45);border:0;color:#EDEDED}
+#vtop{position:absolute;top:12px;left:12px;right:auto;display:flex;align-items:center;gap:10px;padding-top:env(safe-area-inset-top)}
+#vtop .ov{height:44px;padding:0 16px;display:flex;align-items:center;gap:8px}
+#vclose{width:36px;height:36px!important;justify-content:center;padding:0!important;opacity:.55}
+#vclose:hover{opacity:1}
+#vcount{position:absolute;left:10px;bottom:calc(var(--stripH,66px) + 6px);font-size:10px;color:rgba(255,255,255,.45);pointer-events:none;z-index:2;letter-spacing:.2px}
+#vcount span{display:none}
+#vload{display:none!important}
+.arrow{position:absolute;top:45%;width:52px;height:52px;display:grid;place-items:center}
+#prev{left:16px}#next{right:16px}
+#vtop,.arrow,#vcount,#vexp,#vfav,#vrot,#vwho{transition:opacity .25s}
+#viewer.clean #vtop,#viewer.clean .arrow,#viewer.clean #vcount,#viewer.clean #vexp,#viewer.clean #vfav,#viewer.clean #vrot,#viewer.clean #vwho,
+#viewer.idle #vtop,#viewer.idle .arrow,#viewer.idle #vcount,#viewer.idle #vexp,#viewer.idle #vfav,#viewer.idle #vrot,#viewer.idle #vwho{opacity:0;pointer-events:none}
+#viewer.idle{cursor:none}
+#strip{display:none!important;background:#0A0A0A;padding:11px 0;position:relative;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none}
+#strip::-webkit-scrollbar{display:none}
+#strip::before,#strip::after{content:"";position:absolute;left:0;height:5px;background:repeating-linear-gradient(90deg,transparent 0 7px,#2E2E2E 7px 15px);width:var(--sw,100%)}
+#strip::before{top:3px}#strip::after{bottom:3px}
+#strip .inner{display:inline-flex;gap:4px;padding:0 50vw}
+#strip img{width:67px;height:45px;object-fit:cover;opacity:.4;cursor:pointer;background:#222}
+#strip img.cur{opacity:1;outline:2px solid #EDEDED;outline-offset:1px}
+#vbottom{display:none;gap:10px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:#000}
+#vbottom button{flex:1;min-height:50px;border:1px solid var(--dark-line);background:none;color:#EDEDED;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+#vbottom .pri{background:#EDEDED;color:var(--dark);border-color:#EDEDED}
+#savepane{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;color:#EDEDED;text-align:center}
+#savepane img{max-width:100%;max-height:70vh}
+#savepane button{border:1px solid #555;background:none;color:#EDEDED;padding:12px 20px}
+
+/* inbox quick sort */
+#inbox{flex:1;overflow-y:auto;padding:22px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.ib-img{flex:999 1 480px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.ib-img .frame{background:rgba(0,0,0,.15)}
+.ib-side{flex:1 1 300px;max-width:380px;display:flex;flex-direction:column;gap:18px;color:var(--plum-ink)}
+.ib-side h3{font-size:12px;font-weight:600;color:var(--plum);margin:0 0 8px}
+.ib-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ib-cats button{display:flex;align-items:center;gap:10px;border:0;background:#fff;padding:14px 12px;min-height:52px;text-align:left}
+.ib-cats kbd{width:22px;height:22px;background:#E8E6E1;display:grid;place-items:center;font-family:var(--title);font-size:12px}
+.ib-roll{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--violet);color:#fff;padding:12px 16px}
+.ib-roll select,.ib-roll input{border:0;padding:7px 9px;color:var(--ink);background:#fff}
+.ib-roll button{border:0;background:#fff;color:#3F2F7A;font-weight:600;padding:8px 14px}
+.ib-row{display:flex;gap:8px}
+.ib-row button{flex:1;border:1px solid var(--plum);background:none;padding:10px}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}
+.pchips button{border:1px solid var(--plum);background:#fff;padding:6px 13px}
+.pchips button.on{background:var(--violet);border-color:var(--violet);color:#fff}
+
+/* mobile */
+#mhead,#mchips,#mbar,#sheet{display:none}
+@media (max-width:820px){
+  #app{display:block;height:auto;min-height:100dvh}
+  aside,.toolbar{display:none}
+  main{height:auto;min-height:100dvh}
+  #mhead{display:block;background:var(--violet);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 14px}
+  #mhead h1{font-family:var(--title);font-size:28px;margin:0 0 12px}
+  #mhead .search{max-width:none}
+  #mchips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 10px;scrollbar-width:none}
+  #mchips::-webkit-scrollbar{display:none}
+  #mchips button{flex:none;border:1px solid #fff;background:#fff;padding:8px 14px;font-size:14px}
+  #mchips button.on{background:var(--violet);border-color:var(--violet);color:#fff}
+  #mbar{display:flex;align-items:center;gap:6px;padding:0 16px 12px;color:var(--plum-ink);overflow-x:auto;scrollbar-width:none;white-space:nowrap}#mbar::-webkit-scrollbar{display:none}#mbar button{flex:none;white-space:nowrap}#mcount{flex:none}
+  #mbar button{border:1px solid var(--plum-ink);background:transparent;padding:8px 14px;font-size:14px}
+  #mbar #msel{padding:5px 10px;font-size:10px}
+  #gridwrap{padding:0 16px 30px;overflow:visible}
+  #grid{grid-template-columns:repeat(var(--mcols,3),minmax(0,1fr));gap:4px}
+  #timeline{top:0;margin:0 -16px 8px;padding:8px 16px}
+  .phead{font-size:17px;padding:12px 0 4px}
+  .edge{display:none}
+  body.fill .frame img,.frame img{object-fit:cover}
+  #sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:none;align-items:flex-end}
+  #sheet.open{display:flex}
+  #sheet .pane{background:var(--paper);width:100%;max-height:85dvh;overflow-y:auto;padding:16px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
+  #sheet h3{font-family:var(--title);font-size:22px;margin:0}
+  #sheet h4{font-size:13px;font-weight:600;color:#6B6863;margin:0 0 6px}
+  #sheet .li{display:flex;width:100%;border:0;border-bottom:1px solid #E2E2DE;background:none;text-align:left;padding:13px 2px}
+  #sheet .li.on{font-weight:700;color:var(--violet)}
+  #sheet .li span{margin-left:auto;color:#6B6863}
+  #sheet .go{background:var(--violet);color:#fff;border:0;padding:15px;font-weight:600}
+  #sheet .pchips button{background:#fff;border-color:#D8D5CF;padding:9px 16px}
+  #sheet .pchips button.on{background:var(--violet);border-color:var(--violet)}
+  .arrow,#vsave,#vplay{display:none!important}
+  #vbottom{display:none} #viewer{--stripH:calc(10px + env(safe-area-inset-bottom))}
+  #stage{padding:0}
+  #big,.slide-old{left:0;right:0;top:0;bottom:0;width:100%;height:100%}
+  #inbox{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="loading">Analogt foto<small id="loadmsg">Hämtar arkivet från Google Drive…</small><button id="loginBtn" class="hidden" style="margin-top:22px;border:0;background:#fff;color:#6450A1;padding:13px 22px;font:600 15px var(--ui)">Logga in med Google</button></div>
+
+<div id="app">
+  <aside aria-label="Filter">
+    <div class="brand"><h1>Analogt foto</h1><div class="count" id="total"></div></div>
+    <div>
+      <button class="nav" id="navAll">Alla bilder<span class="n" id="nAll"></span></button>
+      <button class="nav" id="navFav"><span style="display:inline-flex;align-items:center;gap:8px"><span style="color:var(--spectrum,#E31F26);display:inline-flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></span>Mina favoriter</span><span class="n" id="nFav"></span></button>
+      <button class="nav" id="navBrowse">Mappar</button>
+      <button class="nav" id="navInbox">Inkorg<span class="badge" id="nInbox">0</span></button>
+      <button class="nav hidden" id="navHidden">Borttagna<span class="n" id="nHidden"></span></button>
+    </div>
+    <div class="grp"><h2>Kategorier</h2><div id="navCats"></div></div>
+    <div class="grp"><h2>Personer</h2><div class="chips" id="navPeople"></div></div>
+    <div class="grp" id="grpLabels"><h2>Taggar</h2><div class="chips" id="navLabels"></div></div>
+    <div class="grp"><h2>Tid</h2><div id="navTime"></div></div>
+    <div class="grp"><h2>Kamera</h2><div id="navCams"></div></div>
+    <div class="grp"><h2>Film</h2><div id="navFilms"></div></div>
+    <div class="grp"><h2>Rullar</h2><div id="navRolls"></div></div>
+    <div class="foot" id="foot">Ligger på Google Drive</div>
+  </aside>
+  <main>
+    <div id="mhead"><h1>Analogt foto</h1>
+      <label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6B6863" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mq" type="search" placeholder="Sök, t.ex. pizza Lola" aria-label="Sök"></label>
+    </div>
+    <div id="mchips"></div>
+    <div id="mbar"><button id="mfav" aria-label="Mina favoriter" style="display:inline-flex;align-items:center;gap:5px"><span style="color:#E31F26;display:inline-flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></span>Favoriter</button><button id="mfilter">Filter</button><button id="maddRoll" class="edit-only">+ Rulle</button><button id="mrot" class="tag-only">Vrid</button><button id="msel">Välj</button><span id="mfil"></span><span class="spacer"></span><span id="mcount"></span></div>
+    <div class="toolbar">
+      <div class="vtitle" id="vtitle"></div>
+      <label class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B6863" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Sök, t.ex. pizza 2024 Lola" aria-label="Sök"></label>
+      <span class="spacer"></span>
+      <button class="tbtn edit-only" id="addRoll">Lägg till rulle</button>
+      <button class="tbtn" id="playAll">Spela bildspel</button>
+      <button class="tbtn" id="fillBtn">Fyll rutan</button>
+      <button class="tbtn tag-only" id="rotBtn">Vrid bilder</button>
+      <button class="tbtn" id="selBtn">Välj bilder</button>
+      <label class="size" title="Bildstorlek"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><rect x="4" y="4" width="16" height="16"/></svg><input type="range" id="size" min="90" max="460" step="10" aria-label="Bildstorlek"><svg width="17" height="17" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><rect x="2" y="2" width="20" height="20"/></svg></label>
+    </div>
+    <div id="gridwrap"><div id="timeline" class="hidden"></div><div id="grid"></div></div>
+    <div id="inbox" class="hidden"></div>
+  </main>
+</div>
+
+<div id="selbar" class="hidden">
+  <span class="lbl" id="selCount"></span>
+  <button data-a="export" style="display:inline-flex;align-items:center;gap:6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 15V4M7 8l5-4 5 4M5 12v8h14v-8"/></svg>Exportera</button><button data-a="fav">♥ Favorit</button><button data-a="rot" class="tag-only">Vrid 90°</button><button data-a="people" class="tag-only">Personer</button><button data-a="labels" class="tag-only">Taggar</button><button data-a="cat" class="edit-only">Flytta till mapp</button><button data-a="date" class="edit-only">Datum</button><button data-a="cam" class="edit-only">Kamera</button><button data-a="film" class="edit-only">Film</button><button data-a="tag" class="edit-only">Även i kategori</button><button data-a="share" class="edit-only">Dela urval</button><button data-a="del" class="edit-only">Radera</button><button data-a="all">Markera alla</button><button data-a="none">Avmarkera</button>
+</div>
+
+<div id="rotbar" class="hidden"><span>Tryck på en bild för att vrida den 90° medurs.</span><button id="rotDone">Klar</button></div>
+
+<div id="sheet"><div class="pane" id="sheetPane"></div></div>
+
+<div id="viewer" class="hidden">
+  <div id="stage">
+    <img id="big" alt="">
+    <button id="vexp" aria-label="Exportera" title="Exportera: spara i Bilder eller dela till Instagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 15V4M7 8l5-4 5 4M5 12v8h14v-8"/></svg></button>
+    <button id="vfav" aria-label="Favorit (F)" title="Favorit (F)"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></button>
+    <button id="vwho"></button>
+    <button id="vrot" class="tag-only" title="Vrid 90° (R)" aria-label="Vrid 90°"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 11a8 8 0 1 1-2.3-5.7"/><path d="M20 3v5h-5"/></svg></button>
+    <div id="lamp" aria-hidden="true"></div>
+    <div id="vtop">
+      <button class="ov" id="vclose" aria-label="Stäng bildspelet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button id="vplay" class="hidden"><span></span></button>
+    </div>
+    <button class="ov arrow" id="prev" aria-label="Föregående bild"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+    <button class="ov arrow" id="next" aria-label="Nästa bild"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+  <div id="vcount"></div>
+  <div id="strip"><div class="inner" id="stripInner"></div></div>
+  <div id="vbottom">
+    <button class="pri" id="msave"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Spara till Bilder</button>
+    <button id="mshare"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 15V4M7 8l5-4 5 4M5 12v8h14v-8"/></svg>Dela</button>
+  </div>
+</div>
+
+<div id="savepane" class="hidden"><div id="saveMsg"></div><img id="saveImg" alt=""><button id="saveClose">Klar</button></div>
+
+<script>
+"use strict";
+const ORDER=["Pizza","Pizzaugnen","Familj","Livsstil","Byggnation","Övrigt"];
+const COL={Pizza:"#E31F26",Pizzaugnen:"#A84222",Familj:"#BF5892",Livsstil:"#6450A1",Byggnation:"#8C6A5A",Övrigt:"#8A8780",Osorterade:"#222120"};
+const EXTRA=["#6450A1","#BF5892","#A84222","#E31F26","#8C6A5A","#8A8780"];
+let CATS=[...ORDER];
+const colOf=c=>COL[c]||EXTRA[[...c].reduce((a,ch)=>a+ch.charCodeAt(0),0)%EXTRA.length];
+const MONTHS=["januari","februari","mars","april","maj","juni","juli","augusti","september","oktober","november","december"];
+const S={images:[],folders:[],rootId:"",meta:{people:[],images:{}},canEdit:false,f:{cat:"all",path:"",roll:null,people:new Set(),year:null,month:null,cam:null,film:null,fav:false,hidden:false,labels:new Set(),q:""},
+  view:[],sel:new Set(),selecting:false,cur:-1,thumbs:new Map(),bigs:new Map(),play:null,inboxI:0};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const key=id=>(S.byId&&S.byId[id])||id;
+const M=id=>(S.meta.images[key(id)] ||= {});
+const isMobile=()=>matchMedia("(max-width:820px)").matches;
+/* ===================== Drive direkt från webbläsaren ===================== */
+/* regel: appen pratar direkt med Google Drive (ingen Apps Script-server). Inloggning med Google (OAuth, omdirigering). */
+const CFG={
+  clientId:"49089036759-fvabet60eh3c5k81uf74eda15ums9oe3.apps.googleusercontent.com",
+  rootId:"1zLOudRblNpwRyr42wQmuivHRTYZm-GOK",   /* Analoga bilder */
+  appId:"1Gql2KYW9jfEeHHyhEXLkcmzSCmRiJ7rR",    /* Analoga bilder/_app */
+  metaId:"1k3gQZ6vm3ovReVdilo2DwPqQbpTv-Sdl",   /* _app/bildarkiv.json */
+  owner:"villeilola@gmail.com"
+};
+const SCOPE="https://www.googleapis.com/auth/drive";
+const API="https://www.googleapis.com/drive/v3/", UPL="https://www.googleapis.com/upload/drive/v3/";
+const IMGRX=/\.(jpe?g|png|webp|gif|heic|tiff?)$/i, FOLDER="application/vnd.google-apps.folder";
+const INBOX="Inkorg";
+const AUTH={token:null,exp:0};
+function lsG(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsS(k,v){try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v);}catch(e){}}
+function ssG(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+function ssS(k,v){try{ if(v==null) sessionStorage.removeItem(k); else sessionStorage.setItem(k,v);}catch(e){}}
+const REDIRECT=location.origin+location.pathname;
+function authUrl(prompt){
+  const p=new URLSearchParams({client_id:CFG.clientId,redirect_uri:REDIRECT,response_type:"token",scope:SCOPE,include_granted_scopes:"true"});
+  if(prompt) p.set("prompt",prompt); const hint=lsG("ab-hint"); if(hint) p.set("login_hint",hint);
+  return "https://accounts.google.com/o/oauth2/v2/auth?"+p;
+}
+/* läser token från adressen efter inloggningen */
+function readAuthHash(){
+  const h=new URLSearchParams(location.hash.slice(1)); let err=null;
+  if(h.get("access_token")){ AUTH.token=h.get("access_token"); AUTH.exp=Date.now()+(+h.get("expires_in")||3600)*1000-60000; lsS("ab-tok",JSON.stringify(AUTH)); ssS("ab-silent",null); }
+  else if(h.get("error")) err=h.get("error");
+  if(location.hash) history.replaceState(null,"",location.pathname+location.search);
+  if(!AUTH.token){ try{ const t=JSON.parse(lsG("ab-tok")||"null"); if(t&&t.exp>Date.now()){ AUTH.token=t.token; AUTH.exp=t.exp; } }catch(e){} }
+  return err;
+}
+function signIn(silent){ if(silent) ssS("ab-silent","1"); location.replace(authUrl(silent?"none":(lsG("ab-hint")?"":"select_account"))); }
+function tokenOk(){ return AUTH.token&&AUTH.exp>Date.now(); }
+/* när appen öppnas igen efter en stund: förnya inloggningen tyst innan den hinner gå ut */
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&AUTH.token&&AUTH.exp-Date.now()<5*60000&&!S.uploading){ try{ if(typeof flushMeta==="function") flushMeta(); }catch(e){} setTimeout(()=>signIn(true),300); } });
+
+async function gapi(path,opt={}){
+  if(!tokenOk()){ signIn(true); throw new Error("Loggar in igen…"); }
+  const r=await fetch(path.startsWith("http")?path:API+path,Object.assign({},opt,{headers:Object.assign({Authorization:"Bearer "+AUTH.token},opt.headers||{})}));
+  if(r.status===401){ lsS("ab-tok",null); signIn(true); throw new Error("Loggar in igen…"); }
+  if(!r.ok){ let m=r.status+""; try{ const j=await r.json(); m=(j.error&&j.error.message)||m; }catch(e){} const e=new Error(m); e.status=r.status; throw e; }
+  return r;
+}
+const gjson=async(p,o)=>(await gapi(p,o)).json();
+const qs=o=>new URLSearchParams(o).toString();
+async function pool(items,n,fn){ const out=[]; let i=0; await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{ while(i<items.length){ const k=i++; try{ out[k]=await fn(items[k],k); }catch(e){ out[k]=undefined; } } })); return out; }
+async function listAll(q,fields){
+  let files=[],tok=""; do{ const r=await gjson("files?"+qs({q,fields:"nextPageToken,files("+fields+")",pageSize:1000,supportsAllDrives:true,includeItemsFromAllDrives:true,...(tok?{pageToken:tok}:{})})); files=files.concat(r.files||[]); tok=r.nextPageToken||""; }while(tok);
+  return files;
+}
+const FFIELDS="id,name,mimeType,parents,createdTime,thumbnailLink";
+async function childrenOf(ids){
+  const chunks=[]; for(let i=0;i<ids.length;i+=30) chunks.push(ids.slice(i,i+30));
+  const res=await pool(chunks,4,c=>listAll("("+c.map(id=>`'${id}' in parents`).join(" or ")+") and trashed=false",FFIELDS));
+  return res.flat().filter(Boolean);
+}
+const TL=new Map(); /* fil-id -> thumbnailLink (gäller några timmar) */
+
+const BACKEND={
+  async loadArchive(){
+    const me=(await gjson("about?fields=user(emailAddress)")).user.emailAddress.toLowerCase();
+    lsS("ab-hint",me);
+    let edit=false,canTag=false;
+    try{ const r=await gjson(`files/${CFG.rootId}?fields=capabilities(canEdit,canAddChildren)&supportsAllDrives=true`); edit=!!(r.capabilities&&r.capabilities.canAddChildren); }catch(e){}
+    try{ const m=await gjson(`files/${CFG.metaId}?fields=capabilities(canEdit)&supportsAllDrives=true`); canTag=!!(m.capabilities&&m.capabilities.canEdit); }catch(e){}
+    let tops=[];
+    try{ tops=(await childrenOf([CFG.rootId])).filter(f=>f.mimeType===FOLDER); }catch(e){}
+    if(!tops.length){ try{ tops=(await listAll(`sharedWithMe and mimeType='${FOLDER}' and trashed=false and '${CFG.owner}' in owners`,FFIELDS)).filter(f=>!f.parents||f.parents.includes(CFG.rootId)); }catch(e){} }
+    const images=[],folders=[],pathOf=new Map([[CFG.rootId,""]]);
+    let level=[];
+    for(const f of tops){ if(/^[_.]/.test(f.name)) continue; pathOf.set(f.id,f.name); folders.push({id:f.id,name:f.name,path:f.name,parent:CFG.rootId}); level.push(f.id); }
+    /* bilder direkt i rotmappen */
+    if(edit){ try{ for(const f of await childrenOf([CFG.rootId])) if(f.mimeType!==FOLDER&&IMGRX.test(f.name)){ images.push({id:f.id,name:f.name,folder:CFG.rootId,path:"",t:Date.parse(f.createdTime)}); if(f.thumbnailLink) TL.set(f.id,f.thumbnailLink); } }catch(e){} }
+    for(let depth=0;level.length&&depth<7;depth++){
+      const kids=await childrenOf(level), next=[];
+      for(const f of kids){
+        const par=(f.parents||[]).find(p=>pathOf.has(p)); if(par===undefined) continue;
+        if(f.mimeType===FOLDER){ if(/^[_.]/.test(f.name)) continue; const p=pathOf.get(par)+"/"+f.name; pathOf.set(f.id,p); folders.push({id:f.id,name:f.name,path:p,parent:par}); next.push(f.id); }
+        else if(IMGRX.test(f.name)){ images.push({id:f.id,name:f.name,folder:par,path:pathOf.get(par),t:Date.parse(f.createdTime)}); if(f.thumbnailLink) TL.set(f.id,f.thumbnailLink); }
+      }
+      level=next;
+    }
+    let meta={version:1,people:["Lola","Julian","Lollo","Pappe"],images:{}};
+    try{ meta=await (await gapi(`files/${CFG.metaId}?alt=media&supportsAllDrives=true`)).json(); }catch(e){}
+    return {rootId:CFG.rootId,images,folders,meta,canEdit:edit,canTag:edit||canTag,me};
+  },
+  async getThumbs(ids,size){ const out={}; await pool(ids,8,async id=>{ const u=await thumbUrl(id,size); if(u) out[id]=u; }); return out; },
+  async getOriginal(id){
+    const m=await gjson(`files/${id}?fields=name,mimeType&supportsAllDrives=true`);
+    const b=await (await gapi(`files/${id}?alt=media&supportsAllDrives=true`)).blob();
+    return {name:m.name,type:m.mimeType||b.type||"image/jpeg",blob:b};
+  },
+  async savePatch(patch,people,labels){
+    const meta=await (await gapi(`files/${CFG.metaId}?alt=media&supportsAllDrives=true&t=${Date.now()}`,{cache:"no-store"})).json();
+    meta.images=meta.images||{};
+    for(const [k,v] of Object.entries(patch||{})){ if(v===null) delete meta.images[k]; else meta.images[k]=v; }
+    for(const p of people||[]) if(!(meta.people||(meta.people=[])).includes(p)) meta.people.push(p);
+    for(const p of labels||[]) if(!(meta.labels||(meta.labels=[])).includes(p)) meta.labels.push(p);
+    await gapi(`${UPL}files/${CFG.metaId}?uploadType=media&supportsAllDrives=true`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(meta)});
+    return true;
+  },
+  async moveImages(ids,folderId){
+    const dest=folderId||CFG.rootId, done=[];
+    await pool(ids,4,async id=>{ const f=await gjson(`files/${id}?fields=parents&supportsAllDrives=true`);
+      await gapi(`files/${id}?`+qs({addParents:dest,removeParents:(f.parents||[]).join(","),supportsAllDrives:true,fields:"id"}),{method:"PATCH",headers:{"Content-Type":"application/json"},body:"{}"}); done.push(id); });
+    return done;
+  },
+  async createFolder(parentId,name){
+    name=String(name||"").trim(); if(!name||/[\/]/.test(name)) throw new Error("Ogiltigt mappnamn");
+    const parent=parentId||CFG.rootId;
+    const ex=await listAll(`'${parent}' in parents and name='${name.replace(/'/g,"\\'")}' and mimeType='${FOLDER}' and trashed=false`,"id,name");
+    if(ex.length) return {id:ex[0].id,name:ex[0].name,parent};
+    const f=await gjson("files?supportsAllDrives=true",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,mimeType:FOLDER,parents:[parent]})});
+    return {id:f.id,name:f.name,parent};
+  },
+  async getSharing(){
+    const tops=(await childrenOf([CFG.rootId])).filter(f=>f.mimeType===FOLDER&&!/^[_.]/.test(f.name));
+    return pool(tops,4,async f=>{ const p=await gjson(`files/${f.id}/permissions?fields=permissions(id,emailAddress,role,type)&supportsAllDrives=true`);
+      return {id:f.id,name:f.name,viewers:(p.permissions||[]).filter(x=>x.type==="user"&&x.role!=="owner"&&x.emailAddress).map(x=>x.emailAddress.toLowerCase())}; });
+  },
+  async setSharing(email,folderIds){
+    email=String(email||"").trim().toLowerCase(); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("Ogiltig e-postadress");
+    const perms=async id=>((await gjson(`files/${id}/permissions?fields=permissions(id,emailAddress,role,type)&supportsAllDrives=true`)).permissions||[]).find(x=>(x.emailAddress||"").toLowerCase()===email);
+    const add=(id,role)=>gapi(`files/${id}/permissions?sendNotificationEmail=true&supportsAllDrives=true`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"user",role,emailAddress:email})});
+    const del=(id,p)=>gapi(`files/${id}/permissions/${p.id}?supportsAllDrives=true`,{method:"DELETE"});
+    const tops=(await childrenOf([CFG.rootId])).filter(f=>f.mimeType===FOLDER&&!/^[_.]/.test(f.name));
+    for(const f of tops){ const has=await perms(f.id), want=folderIds.includes(f.id); if(want&&!has) await add(f.id,"reader"); if(!want&&has&&has.role!=="owner") await del(f.id,has); }
+    const any=folderIds.length>0;
+    const pa=await perms(CFG.appId); if(any&&!pa) await add(CFG.appId,"reader"); if(!any&&pa) await del(CFG.appId,pa);
+    const pm=await perms(CFG.metaId); if(any&&(!pm||pm.role==="reader")) await add(CFG.metaId,"writer"); if(!any&&pm) await del(CFG.metaId,pm);
+    return BACKEND.getSharing();
+  },
+  async shareSelection(ids,name,email){
+    name=String(name||"").trim()||("Urval "+new Date().toISOString().slice(0,16).replace("T"," ").replace(":","."));
+    let par=(await listAll(`'root' in parents and name='Delade urval' and mimeType='${FOLDER}' and trashed=false`,"id"))[0];
+    if(!par) par=await gjson("files",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"Delade urval",mimeType:FOLDER})});
+    const dest=await gjson("files?fields=id,name,webViewLink",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,mimeType:FOLDER,parents:[par.id]})});
+    let n=0; await pool(ids,4,async id=>{ const f=await gjson(`files/${id}?fields=name&supportsAllDrives=true`); await gapi(`files/${id}/copy?supportsAllDrives=true`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:f.name,parents:[dest.id]})}); n++; });
+    email=String(email||"").trim(); if(email) await gapi(`files/${dest.id}/permissions?sendNotificationEmail=true`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"user",role:"reader",emailAddress:email})});
+    return {url:dest.webViewLink,name:dest.name,count:n,shared:email};
+  },
+  async uploadImage(rollName,fileName,b64,mime){
+    rollName=String(rollName||"").trim().replace(/[\/]/g,"-")||("Rulle "+new Date().toISOString().slice(0,10));
+    const inbox=await BACKEND.createFolder(CFG.rootId,INBOX), dest=await BACKEND.createFolder(inbox.id,rollName);
+    const ex=await listAll(`'${dest.id}' in parents and name='${fileName.replace(/'/g,"\\'")}' and trashed=false`,"id,name,thumbnailLink");
+    if(ex.length){ if(ex[0].thumbnailLink) TL.set(ex[0].id,ex[0].thumbnailLink); return {id:ex[0].id,name:ex[0].name,folder:dest.id,path:INBOX+"/"+rollName,dup:true}; }
+    const bin=atob(b64), u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+    const fd=new FormData(); fd.append("metadata",new Blob([JSON.stringify({name:fileName,parents:[dest.id]})],{type:"application/json"})); fd.append("file",new Blob([u8],{type:mime||"image/jpeg"}));
+    const f=await gjson(`${UPL}files?uploadType=multipart&fields=id,name,thumbnailLink&supportsAllDrives=true`,{method:"POST",body:fd});
+    if(f.thumbnailLink) TL.set(f.id,f.thumbnailLink);
+    return {id:f.id,name:f.name,folder:dest.id,path:INBOX+"/"+rollName};
+  }
+};
+function call(fn,...a){ return BACKEND[fn]?BACKEND[fn](...a):Promise.reject(new Error("Okänd funktion "+fn)); }
+
+/* ---------- miniatyrer: hämtas direkt från Drive och sparas i telefonens cache ---------- */
+/* regel: småbilder (≤480 px) sparas i webbläsarens cache, så nästa start går snabbt */
+const THUMB_CACHE="ab-thumbs-v1"; let thumbMode=lsG("ab-tmode")||"fetch"; /* fetch = blob via CORS, img = direktlänk */
+const urlMem=new Map();
+let LISTING=null; /* pågående hämtning av arkivet; miniatyrlänkarna kommer därifrån */
+async function linkFor(id){
+  if(!TL.has(id)&&LISTING){ try{ await LISTING; }catch(e){} }
+  let l=TL.get(id);
+  if(!l){ try{ const r=await gjson(`files/${id}?fields=thumbnailLink&supportsAllDrives=true`); l=r.thumbnailLink; if(l) TL.set(id,l); }catch(e){} }
+  return l;
+}
+const sized=(l,size)=>l.replace(/=s\d+(-[a-z]+)?$/,"")+"=s"+size;
+async function thumbUrl(id,size){
+  const key=id+"_"+size; if(urlMem.has(key)) return urlMem.get(key);
+  const cacheable=size<=600&&("caches" in window);
+  const ckey="https://analogt-foto.cache/"+key;
+  if(cacheable){ try{ const c=await caches.open(THUMB_CACHE); const hit=await c.match(ckey); if(hit){ const u=URL.createObjectURL(await hit.blob()); urlMem.set(key,u); return u; } }catch(e){} }
+  const l=await linkFor(id); if(!l) return null;
+  const src=sized(l,size);
+  if(thumbMode==="fetch"){
+    try{ const r=await fetch(src,{mode:"cors",credentials:"omit"}); if(!r.ok) throw new Error(r.status);
+      const b=await r.blob(); if(cacheable){ try{ const c=await caches.open(THUMB_CACHE); await c.put(ckey,new Response(b,{headers:{"Content-Type":b.type||"image/jpeg"}})); }catch(e){} }
+      const u=URL.createObjectURL(b); urlMem.set(key,u); return u;
+    }catch(e){ if(e instanceof TypeError){ thumbMode="img"; lsS("ab-tmode","img"); } else { TL.delete(id); } }
+  }
+  urlMem.set(key,src); return src;
+}
+/* ===================== slut Drive ===================== */
+
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+
+/* ---------- load ---------- */
+/* regel: visa senast kända arkiv direkt från telefonens minne, hämta det färska från Drive i bakgrunden */
+function applyArchive(r,refresh){
+    const y=refresh?$("#gridwrap").scrollTop:0;
+    if(refresh&&typeof saveT!=="undefined"&&saveT){ clearTimeout(saveT); saveT=null; try{ flushMeta(); }catch(e){} }
+
+    S.images=r.images; S.byId=Object.fromEntries(r.images.map(i=>[i.id,i.name])); S.folders=r.folders||[]; S.rootId=r.rootId; S.canEdit=r.canEdit; S.canTag=!!(r.canTag||r.canEdit); S.me=String(r.me||"jag").toLowerCase(); indexFolders();
+    S.meta=Object.assign({version:1,people:["Lola","Julian","Lollo"],images:{}},r.meta||{});
+    document.body.classList.toggle("viewer-only",!S.canEdit);
+    document.querySelectorAll(".edit-only").forEach(e=>e.classList.toggle("hidden",!S.canEdit)); document.body.classList.toggle("canedit",S.canEdit);
+    document.querySelectorAll(".tag-only").forEach(e=>e.classList.toggle("hidden",!S.canTag)); document.body.classList.toggle("cantag",S.canTag); S.meta.labels=S.meta.labels||[]; if(!S.canTag){ try{ const fv=new Set(JSON.parse(lsGet("ab-fav")||"[]")); for(const im of S.images) if(fv.has(im.name)){ const m=M(im.id); m.fav=[...(m.fav||[]),S.me]; } }catch(e){} } snapMeta();
+    $("#foot").innerHTML=S.canEdit?'Ligger på Google Drive. Du kan sortera.<button id="shareBtn" class="tbtn" style="display:block;margin-top:10px;width:100%">Delning</button>':(S.canTag?"Ligger på Google Drive. Du kan titta, spara, tagga och vrida.":"Ligger på Google Drive. Du kan titta och spara.");
+    if(S.canEdit) $("#shareBtn").onclick=openSharing;
+    $("#loading").classList.add("hidden"); if(refresh&&!$("#viewer").classList.contains("hidden")) S.gridDirty=true; else { render(); if(refresh) $("#gridwrap").scrollTop=y; }
+}
+async function load(){
+  const err=readAuthHash();
+  if(!tokenOk()){
+    if(!err&&lsG("ab-hint")&&!ssG("ab-silent")){ signIn(true); return; }
+    $("#loadmsg").textContent=err==="access_denied"?"Inloggningen avbröts.":"Logga in med ditt Google-konto för att se bilderna.";
+    const b=$("#loginBtn"); b.classList.remove("hidden"); b.onclick=()=>{ ssS("ab-silent",null); location.href=authUrl(lsG("ab-hint")?"":"select_account"); }; return;
+  }
+  let cached=null; try{ cached=JSON.parse(lsG("ab-cache")||"null"); }catch(e){}
+  if(cached&&cached.me===lsG("ab-hint")){ try{ applyArchive(cached,false); }catch(e){ cached=null; } }
+  try{
+    LISTING=call("loadArchive"); const r=await LISTING;
+    try{ lsS("ab-cache",JSON.stringify(r)); }catch(e){ lsS("ab-cache",null); }
+    applyArchive(r,!!cached);
+  }catch(e){ if(!cached) $("#loadmsg").textContent="Arkivet kunde inte hämtas: "+(e.message||e); else alertBar("Kunde inte uppdatera från Drive: "+(e.message||e)); }
+}
+/* regel: bara ändrade bilder skickas, så att flera kan tagga samtidigt utan att skriva över varandra */
+var saveT=null; S.snap=new Map(); S.snapPL="";
+function snapMeta(){ S.snap=new Map(Object.entries(S.meta.images).filter(([k,v])=>Object.keys(v).length).map(([k,v])=>[k,JSON.stringify(v)])); S.snapPL=JSON.stringify([S.meta.people,S.meta.labels||[]]); }
+function saveMeta(){ clearTimeout(saveT); saveT=setTimeout(()=>{ saveT=null; flushMeta(); },600); }
+function flushMeta(){ if(!S.canTag) return; const patch={};
+  for(const [k,v] of Object.entries(S.meta.images)){ const j=JSON.stringify(v); if(j==="{}"){ if(S.snap.has(k)) patch[k]=null; continue; } if(S.snap.get(k)!==j) patch[k]=v; }
+  for(const k of S.snap.keys()) if(!(k in S.meta.images)) patch[k]=null;
+  const pl=JSON.stringify([S.meta.people,S.meta.labels||[]]); if(!Object.keys(patch).length&&pl===S.snapPL) return;
+  const sent=Object.fromEntries(Object.entries(patch).map(([k,v])=>[k,v===null?null:JSON.stringify(v)]));
+  call("savePatch",patch,S.meta.people,S.meta.labels||[]).then(()=>{ for(const [k,j] of Object.entries(sent)){ if(j===null) S.snap.delete(k); else S.snap.set(k,j); } S.snapPL=pl; }).catch(e=>alertBar("Kunde inte spara: "+(e.message||e))); }
+
+/* ---------- folders ---------- */
+function topOf(path){ const t=(path||"").split("/")[0]; return (!t||t==="Inkorg")?"Osorterade":t; }
+function indexFolders(){
+  const tops=S.folders.filter(f=>f.parent===S.rootId&&f.name!=="Inkorg").map(f=>f.name);
+  CATS=[...ORDER.filter(c=>tops.includes(c)),...tops.filter(c=>!ORDER.includes(c)).sort((a,b)=>a.localeCompare(b,"sv"))];
+  for(const im of S.images) im.cat=topOf(im.path);
+}
+const folderByPath=p=>S.folders.find(f=>f.path===p);
+const childFolders=p=>S.folders.filter(f=>p?f.path.startsWith(p+"/")&&f.path.split("/").length===p.split("/").length+1:f.parent===S.rootId).sort((a,b)=>{const ia=ORDER.indexOf(a.name),ib=ORDER.indexOf(b.name);if(!p&&(ia>=0||ib>=0))return (ia<0?99:ia)-(ib<0?99:ib);return a.name.localeCompare(b.name,"sv",{numeric:true});});
+const FAMILY=()=>S.meta.family||["Lola","Julian","Lollo","Pappe"];
+const extraCats=im=>{ const m=S.meta.images[im.name]||{}; const t=new Set(m.tags||[]); if((m.people||[]).some(p=>FAMILY().includes(p))) t.add("Familj"); return t; };
+const inPath=(im,p)=>!p||im.path===p||im.path.startsWith(p+"/");
+const under=(im,p)=>inPath(im,p)||(!!p&&!p.includes("/")&&extraCats(im).has(p));
+
+/* ---------- datum: senaste först ---------- */
+/* regel: bildens datum = inlagt datum, annars datumet i filnamnet (t.ex. 20260513-...). Senaste visas först. */
+function fileDate(n){ const m=String(n).match(/(?:^|[^0-9])(20[0-3]\d)(0[1-9]|1[0-2])([0-3]\d)[-_]/); return m? m[1]+"-"+m[2] : ""; }
+function effDate(im){ return M(im.id).date || fileDate(im.name); }
+function periodLabel(d){ if(!d) return "Utan datum"; return d.length>=7? cap(MONTHS[+d.slice(5,7)-1])+" "+d.slice(0,4) : d.slice(0,4); }
+
+/* ---------- filter ---------- */
+function match(im,f,skip){
+  const m=S.meta.images[im.name]||{};
+  if(skip!=="cat"){ if(f.cat==="inbox"){ if(im.cat!=="Osorterade") return false; }
+    else if(f.cat==="browse"){ if(im.path!==f.path) return false; }
+    else if(f.path && !under(im,f.path)) return false; }
+  if(skip!=="roll" && f.roll && (m.roll||"")!==f.roll) return false;
+  if(skip!=="people") for(const p of f.people) if(!(m.people||[]).includes(p)) return false;
+  if(skip!=="time"){ const d=effDate(im); if(f.year==="none"&&d) return false; if(f.year&&f.year!=="none"&&d.slice(0,4)!==f.year) return false; if(f.month&&d.slice(5,7)!==f.month) return false; }
+  if(!!m.hidden!==!!f.hidden) return false; /* regel: radera i appen = dölj; filen ligger kvar på Drive och datorn */
+  if(skip!=="fav"&&f.fav&&!isFav(im.id)) return false;
+  if(skip!=="labels") for(const l of f.labels) if(!(m.labels||[]).includes(l)) return false;
+  if(skip!=="film"&&f.film!=null){ if(f.film==="none"? !!m.film : m.film!==f.film) return false; }
+  if(skip!=="cam"&&f.cam!==null){ if(f.cam==="none"? !!m.camera : m.camera!==f.cam) return false; }
+  if(f.q){ const d=effDate(im); const hay=[im.name,im.cat,(m.people||[]).join(" "),m.camera||"",m.film||"",(m.labels||[]).join(" "),m.note||"",d,d?MONTHS[+d.slice(5,7)-1]||"":""].join(" ").toLowerCase();
+    for(const w of f.q.toLowerCase().split(/\s+/).filter(Boolean)) if(!hay.includes(w)) return false; }
+  return true;
+}
+function computeView(){
+  S.view=S.images.filter(im=>match(im,S.f));
+  S.view.sort((a,b)=>{const da=effDate(a),db=effDate(b); if(da!==db){ if(!da) return 1; if(!db) return -1; return da<db?1:-1; } const ra=M(a.id).roll||"",rb=M(b.id).roll||""; if(ra!==rb) return ra.localeCompare(rb,"sv",{numeric:true}); return a.name.localeCompare(b.name,"sv",{numeric:true});});
+}
+function label(name){ const m=name.match(/(\d{5})-0*(\w+?)A?\.\w+$/i); return m? m[1]+"  "+(m[2]||"0") : name.replace(/\.\w+$/,""); }
+function titleParts(){ const f=S.f,p=[]; if(f.hidden) p.push("Borttagna"); if(f.fav) p.push("Mina favoriter"); if(f.labels.size) p.push([...f.labels].join(" + ")); if(f.roll) p.push("Rulle "+f.roll); if(f.cat==="inbox")p.push("Inkorg"); else if(f.cat==="browse")p.push(f.path?f.path.split("/").join(" › "):"Mappar"); else if(f.path)p.push(f.path.split("/").join(" › ")); if(f.people.size)p.push([...f.people].join(" + "));
+  if(f.year)p.push(f.year==="none"?"Utan datum":(f.month?cap(MONTHS[+f.month-1])+" ":"")+f.year); if(f.cam)p.push(f.cam==="none"?"Ingen kamera":f.cam); if(f.film)p.push(f.film==="none"?"Ingen film":f.film); return p.join(", ")||"Alla bilder"; }
+
+/* ---------- sidebar & mobile controls ---------- */
+function nav(label,n,on,fn,cls="",color){ const b=document.createElement("button"); b.className="nav "+cls+(on?" on":"");
+  b.innerHTML=(color?`<span class="sw" style="background:${color}"></span>`:"")+`<span></span><span class="n">${n}</span>`; b.children[color?1:0].textContent=label; b.onclick=fn; return b; }
+function counts(){
+  const f=S.f, base=S.images.filter(im=>match(im,f,"cat"));
+  const cats={}; for(const c of CATS) cats[c]=base.filter(i=>under(i,c)).length;
+  const inbox=S.images.filter(i=>i.cat==="Osorterade").length;
+  const years={}; let none=0; for(const im of S.images.filter(im=>match(im,f,"time"))){ const d=effDate(im); if(!d){none++;continue;} const y=d.slice(0,4); (years[y] ||= {n:0,m:{}}).n++; if(d.length>=7) years[y].m[d.slice(5,7)]=(years[y].m[d.slice(5,7)]||0)+1; }
+  const cams={}; let noc=0; for(const im of S.images.filter(im=>match(im,f,"cam"))){ const c=M(im.id).camera; if(c) cams[c]=(cams[c]||0)+1; else noc++; }
+  const films={}; let nof=0; for(const im of S.images.filter(im=>match(im,f,"film"))){ const c=M(im.id).film; if(c) films[c]=(films[c]||0)+1; else nof++; }
+  return {base,cats,inbox,years,none,cams,noc,films,nof};
+}
+function renderSide(){
+  const f=S.f, c=counts();
+  const nHid=S.images.filter(im=>(S.meta.images[im.name]||{}).hidden).length;
+  $("#total").textContent=(S.images.length-nHid)+" bilder";
+  $("#navHidden").classList.toggle("hidden",!S.canEdit||(!nHid&&!f.hidden)); $("#nHidden").textContent=nHid; $("#navHidden").classList.toggle("on",f.hidden);
+  $("#navHidden").onclick=()=>{ f.hidden=!f.hidden; if(f.hidden){ f.cat="all"; f.path=""; f.fav=false; } S.sel.clear(); updateSel(); render(); };
+  $("#nAll").textContent=c.base.length; $("#navAll").classList.toggle("on",f.cat==="all"&&!f.path&&!f.fav); $("#navAll").onclick=()=>{f.cat="all";f.path="";f.fav=false;f.hidden=false;render();};
+  $("#nFav").textContent=S.images.filter(im=>isFav(im.id)).length; $("#navFav").classList.toggle("on",f.fav); $("#navFav").onclick=()=>{f.fav=!f.fav; if(f.fav){f.cat="all";f.path="";} render();};
+  $("#navBrowse").classList.toggle("on",f.cat==="browse"); $("#navBrowse").onclick=()=>{f.cat="browse";f.path="";render();};
+  $("#nInbox").textContent=c.inbox; $("#navInbox").classList.toggle("on",f.cat==="inbox"); $("#navInbox").classList.toggle("hidden",!S.canEdit&&!c.inbox);
+  $("#navInbox").onclick=()=>{f.cat="inbox";f.path="";S.inboxI=0;render();};
+  const nc=$("#navCats"); nc.innerHTML="";
+  const sub=(p,depth)=>{ for(const fo of childFolders(p)){ const n=c.base.filter(im=>under(im,fo.path)).length; const on=f.cat==="all"&&f.path===fo.path;
+      nc.append(nav(fo.name,n,on,()=>{f.cat="all";f.path=on?(p||""):fo.path;render();},depth?"sub":"",depth?null:colOf(fo.name)));
+      if(depth<3&&f.cat==="all"&&f.path&&(f.path===fo.path||f.path.startsWith(fo.path+"/"))) sub(fo.path,depth+1); } };
+  for(const k of CATS){ const fo=folderByPath(k); if(!fo) continue; const on=f.cat==="all"&&f.path===k;
+    nc.append(nav(k,c.cats[k],on,()=>{f.cat="all";f.path=on?"":k;render();},"",colOf(k)));
+    if(f.cat==="all"&&f.path&&(f.path===k||f.path.startsWith(k+"/"))) sub(k,1); }
+  if(S.canEdit){ const a=nav("+ Ny mapp","",false,()=>newFolder(f.cat==="browse"?f.path:"")); a.style.opacity=".8"; nc.append(a); }
+  const np=$("#navPeople"); np.innerHTML=""; for(const p of S.meta.people){ const b=document.createElement("button"); b.className="chip"+(f.people.has(p)?" on":""); b.textContent=p; b.onclick=()=>{f.people.has(p)?f.people.delete(p):f.people.add(p);render();}; np.append(b); }
+  if(S.canTag){ const a=document.createElement("button"); a.className="chip"; a.style.borderStyle="dashed"; a.textContent="+ Person"; a.onclick=addPerson; np.append(a); }
+  const nl=$("#navLabels"); nl.innerHTML=""; const labs=S.meta.labels||[]; $("#grpLabels").classList.toggle("hidden",!labs.length&&!S.canTag);
+  for(const l of labs){ const b=document.createElement("button"); b.className="chip"+(f.labels.has(l)?" on":""); b.textContent=l; b.onclick=()=>{f.labels.has(l)?f.labels.delete(l):f.labels.add(l);render();}; nl.append(b); }
+  if(S.canTag){ const a=document.createElement("button"); a.className="chip"; a.style.borderStyle="dashed"; a.textContent="+ Tagg"; a.onclick=addLabel; nl.append(a); }
+  const nt=$("#navTime"); nt.innerHTML="";
+  for(const y of Object.keys(c.years).sort().reverse()){ nt.append(nav(y,c.years[y].n,f.year===y&&!f.month,()=>{ if(f.year===y&&!f.month)f.year=null; else {f.year=y;f.month=null;} render();}));
+    if(f.year===y) for(const mo of Object.keys(c.years[y].m).sort()) nt.append(nav(cap(MONTHS[+mo-1]),c.years[y].m[mo],f.month===mo,()=>{f.month=f.month===mo?null:mo;render();},"sub")); }
+  if(c.none) nt.append(nav("Utan datum",c.none,f.year==="none",()=>{f.year=f.year==="none"?null:"none";f.month=null;render();}));
+  const nr=$("#navRolls"); nr.innerHTML=""; const rolls={};
+  for(const im of S.images.filter(im=>match(im,f,"roll"))){ const r=M(im.id).roll; if(r) rolls[r]=(rolls[r]||0)+1; }
+  const rk=Object.keys(rolls).sort((a,b)=>a.localeCompare(b,"sv",{numeric:true}));
+  for(const r of rk.slice(0,f.roll||S.showAllRolls?999:12)) nr.append(nav(r,rolls[r],f.roll===r,()=>{f.roll=f.roll===r?null:r;render();},"sub"));
+  if(rk.length>12&&!S.showAllRolls&&!f.roll){ const b=nav(`Visa alla ${rk.length} rullar`,"",false,()=>{S.showAllRolls=true;renderSide();}); b.style.opacity=".8"; nr.append(b); }
+  if(f.roll&&S.canEdit){ const b=nav("Datum och kamera för rullen…","",false,e=>rollMenu(e.currentTarget.getBoundingClientRect(),f.roll)); b.style.opacity=".9"; nr.append(b); }
+  const nm=$("#navCams"); nm.innerHTML=""; for(const k of Object.keys(c.cams).sort()) nm.append(nav(k,c.cams[k],f.cam===k,()=>{f.cam=f.cam===k?null:k;render();}));
+  if(c.noc) nm.append(nav("Ingen kamera angiven",c.noc,f.cam==="none",()=>{f.cam=f.cam==="none"?null:"none";render();}));
+  const nf=$("#navFilms"); nf.innerHTML=""; for(const k of Object.keys(c.films).sort()) nf.append(nav(k,c.films[k],f.film===k,()=>{f.film=f.film===k?null:k;render();}));
+  if(c.nof) nf.append(nav("Ingen film angiven",c.nof,f.film==="none",()=>{f.film=f.film==="none"?null:"none";render();}));
+  // mobile chips
+  const mc=$("#mchips"); mc.innerHTML="";
+  const all=[["all","","Alla",c.base.length],["browse","","Mappar",""]].concat(CATS.filter(k=>c.cats[k]).map(k=>["all",k,k,c.cats[k]])); if(S.canEdit&&c.inbox) all.push(["inbox","","Inkorg",c.inbox]);
+  for(const [k,p,l,n] of all){ const b=document.createElement("button"); const on=f.cat===k&&(k==="browse"||k==="inbox"||f.path===p||(p&&f.path.startsWith(p+"/"))); b.className=on?"on":""; b.innerHTML=`${esc(l)} <span style="opacity:.6">${n}</span>`; b.onclick=()=>{f.cat=k;f.path=p;S.inboxI=0;render();}; mc.append(b); }
+  const extra=[...f.people]; if(f.year) extra.push(f.year==="none"?"Utan datum":f.year); if(f.cam) extra.push(f.cam==="none"?"Ingen kamera":f.cam); if(f.film) extra.push(f.film==="none"?"Ingen film":f.film); extra.push(...f.labels);
+  $("#mfilter").textContent="Filter"+(extra.length?` (${extra.length})`:""); $("#mfil").textContent=extra.join(", ");
+}
+function addLabel(){ const n=prompt("Namn på den nya taggen (t.ex. Album 2026, Skriv ut):"); if(n&&n.trim()&&!(S.meta.labels||[]).includes(n.trim())){ (S.meta.labels ||= []).push(n.trim()); saveMeta(); render(); } }
+function addPerson(){ const n=prompt("Namn på personen:"); if(n&&n.trim()&&!S.meta.people.includes(n.trim())){S.meta.people.push(n.trim());saveMeta();render();} }
+
+/* ---------- grid ---------- */
+let io;
+function renderGrid(){
+  S.want=thumbWant();
+  const g=$("#grid"); g.innerHTML=""; if(io) io.disconnect();
+  io=new IntersectionObserver(es=>{ for(const e of es) if(e.isIntersecting){ io.unobserve(e.target); queueThumb(e.target); } },{rootMargin:"800px"});
+  $("#vtitle").innerHTML=esc(titleParts())+`<small>${S.view.length} st</small>`; $("#mcount").textContent=S.view.length+" bilder";
+  if(S.f.cat==="browse") renderFolderTiles(g);
+  if(!S.view.length){ if(S.f.cat==="browse"){ if(!g.children.length) g.innerHTML='<div class="empty"><b>Mappen är tom</b>'+(S.canEdit?'Flytta hit bilder eller skapa en undermapp.':'')+'</div>'; return; } g.innerHTML=S.images.length?'<div class="empty"><b>Inga bilder matchar</b>Ta bort ett filter eller ändra sökningen.</div>':'<div class="empty"><b>Arkivet är tomt</b>Lägg nya skanningar i mappen Inkorg i Google Drive.</div>'; return; }
+  const frag=document.createDocumentFragment(); let lastP=null; S.periods=[];
+  S.view.forEach((im,i)=>{ const pd=effDate(im), p=pd.slice(0,7);
+    if(p!==lastP){ lastP=p; const hd=document.createElement("div"); hd.className="phead"; hd.id="p-"+(p||"none"); hd.textContent=periodLabel(p); frag.append(hd); S.periods.push(p); } const m=S.meta.images[im.name]||{};
+    const c=document.createElement("button"); c.className="cell"+(S.sel.has(im.id)?" sel":""); c.dataset.i=i; c.setAttribute("aria-label","Bild "+label(im.name));
+    c.innerHTML=`<div class="frame"><img alt=""><span class="fav${isFav(im.id)?" on":""}" title="Favorit"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></span><span class="rot" title="Vrid 90°"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 11a8 8 0 1 1-2.3-5.7"/><path d="M20 3v5h-5"/></svg></span>${(m.people||[]).length?`<span class="who">${m.people.map(p=>`<b>${esc(p)}</b>`).join("")}</span>`:""}<span class="tick"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5"><path d="m5 12 5 5 9-10"/></svg></span></div><div class="edge"><span>${esc(label(im.name))}</span></div>`;
+    const t=S.thumbs.get(im.id); if(t) setSrc(c.querySelector("img"),im.id,t); if(!t||(S.thsz.get(im.id)||0)<S.want) io.observe(c);
+    frag.append(c); });
+  g.append(frag); renderTimeline();
+}
+function renderTimeline(){
+  const tl=$("#timeline"); if(!tl) return; const ps=S.periods||[];
+  const ppl=S.meta.people||[];
+  if(ps.length<2&&!ppl.length){ tl.classList.add("hidden"); return; } tl.classList.remove("hidden");
+  const years=[...new Set(ps.map(p=>p?p.slice(0,4):"none"))];
+  const cur=S.tlYear&&years.includes(S.tlYear)?S.tlYear:null;
+  /* regel: personer först i raden (viktigast), sedan årtal */
+  let html=ppl.map(p=>`<button class="pp ${S.f.people.has(p)?"on":""}" data-person="${esc(p)}">${esc(p)}</button>`).join("")+(ppl.length&&ps.length>=2?`<span class="tlsep"></span>`:"");
+  if(ps.length>=2) html+=years.map(y=>`<button data-y="${y}" class="${y===cur?"on":""}">${y==="none"?"Utan datum":y}</button>`).join("");
+  if(cur&&cur!=="none"){ const ms=ps.filter(p=>p.slice(0,4)===cur&&p.length>=7); if(ms.length) html+=`<span class="tlsep"></span>`+ms.map(p=>`<button data-p="${p}" class="m">${cap(MONTHS[+p.slice(5,7)-1]).slice(0,3)}</button>`).join(""); }
+  tl.innerHTML=html;
+  tl.querySelectorAll("[data-y]").forEach(b=>b.onclick=()=>{ const y=b.dataset.y; S.tlYear=y; const first=ps.find(p=>(p?p.slice(0,4):"none")===y); jumpTo(first); renderTimeline(); });
+  tl.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>jumpTo(b.dataset.p));
+  tl.querySelectorAll("[data-person]").forEach(b=>b.onclick=()=>{ const p=b.dataset.person; S.f.people.has(p)?S.f.people.delete(p):S.f.people.add(p); render(); });
+}
+function jumpTo(p){ const el=document.getElementById("p-"+(p||"none")); if(!el) return; const top=el.getBoundingClientRect().top+window.scrollY; const gw=$("#gridwrap");
+  if(isMobile()) window.scrollTo({top:top-($("#timeline").offsetHeight+8),behavior:"smooth"}); else gw.scrollTo({top:el.offsetTop-gw.offsetTop-4,behavior:"smooth"}); }
+function renderFolderTiles(g){
+  const p=S.f.path;
+  if(p){ const up=document.createElement("button"); up.className="cell"; up.innerHTML=`<div class="frame ftile"><span>← Tillbaka</span></div><div class="edge"><span>${esc(p.includes("/")?p.slice(0,p.lastIndexOf("/")).split("/").pop():"Mappar")}</span></div>`;
+    up.onclick=()=>{S.f.path=p.includes("/")?p.slice(0,p.lastIndexOf("/")):"";render();}; g.append(up); }
+  for(const fo of childFolders(p)){ if(!p&&fo.name==="Inkorg"&&!S.canEdit) continue;
+    const imgs=S.images.filter(im=>under(im,fo.path)&&match(im,S.f,"cat")), cover=imgs[0];
+    const t=document.createElement("button"); t.className="cell folder";
+    t.innerHTML=`<div class="frame ftile" style="border-top:6px solid ${colOf(topOf(fo.path))}"><img alt=""><span class="fname">${esc(fo.name)}</span></div><div class="edge"><span>${imgs.length} bilder</span><span class="p">${childFolders(fo.path).length?childFolders(fo.path).length+" mappar":""}</span></div>`;
+    if(cover){ const u=S.thumbs.get(cover.id); const im=t.querySelector("img"); if(u) im.src=u; else call("getThumbs",[cover.id],TH).then(r=>{if(r[cover.id]){S.thumbs.set(cover.id,r[cover.id]);im.src=r[cover.id];}}); }
+    t.onclick=()=>{S.f.path=fo.path;render();}; g.append(t); }
+}
+let tq=[],tBusy=0;
+/* regel: småikoner 300 px; när rutorna förstoras (reglaget eller nyp med fingrarna) hämtas 480 px */
+S.thsz=new Map();
+function thumbWant(){ const c=document.querySelector("#grid .cell .frame"); const cw=c?c.offsetWidth:(isMobile()?innerWidth/(+(lsGet("ab-mcols")||3)):+sz.value); const w=cw*(window.devicePixelRatio||1); return w>560?TH_HI:TH; }
+function queueThumb(cell){ const im=S.view[+cell.dataset.i]; if(im&&(S.thsz.get(im.id)||0)<thumbWant()) tq.push(im.id); pumpThumbs(); }
+function pumpThumbs(){
+  while(tBusy<4 && tq.length){ const want=thumbWant(); const ids=[...new Set(tq.splice(0,16))].filter(id=>(S.thsz.get(id)||0)<want); if(!ids.length) continue; tBusy++;
+    call("getThumbs",ids,want).then(r=>{ for(const [id,u] of Object.entries(r)){ if((S.thsz.get(id)||0)>want) continue; S.thumbs.set(id,u); S.thsz.set(id,want); paintThumb(id,u);} }).catch(()=>{}).finally(()=>{tBusy--;pumpThumbs();}); }
+}
+let upT; function upgradeThumbs(){ clearTimeout(upT); upT=setTimeout(()=>{ if(thumbWant()>TH) renderGrid(); },400); }
+function paintThumb(id,u){ const i=S.view.findIndex(x=>x.id===id); if(i<0) return;
+  setSrc(document.querySelector(`#grid .cell[data-i="${i}"] img`),id,u);
+  setSrc(document.querySelector(`#stripInner img[data-i="${i}"]`),id,u); }
+
+$("#grid").addEventListener("click",e=>{
+  const c=e.target.closest(".cell"); if(!c||c.dataset.i===undefined) return; const i=+c.dataset.i, im=S.view[i];
+  if(e.target.closest(".fav")&&!S.selecting&&!S.sel.size){ e.preventDefault(); toggleFav(im.id); return; }
+  if(S.canTag&&!S.selecting&&!S.sel.size&&(S.rotating||e.target.closest(".rot"))){ e.preventDefault(); rotateIds([im.id]); return; }
+  /* regel: dubbelklick (dubbeltryck på mobilen) på en miniatyr öppnar taggrutan; enkelklick öppnar bilden */
+  if(S.canTag&&!S.selecting&&!S.sel.size&&!(e.metaKey||e.ctrlKey||e.shiftKey)){
+    const now=Date.now();
+    if(S.lastTap&&S.lastTap.i===i&&now-S.lastTap.t<320){ clearTimeout(S.tapT); S.lastTap=null; openTagger(im.id); return; }
+    S.lastTap={i,t:now}; clearTimeout(S.tapT); S.tapT=setTimeout(()=>{ S.lastTap=null; openViewer(i); },300); return; }
+  if(S.selecting||e.metaKey||e.ctrlKey||e.shiftKey){
+    if(e.shiftKey&&S.lastSel!=null){ const [a,b]=[Math.min(S.lastSel,i),Math.max(S.lastSel,i)]; for(let k=a;k<=b;k++) S.sel.add(S.view[k].id); }
+    else S.sel.has(im.id)?S.sel.delete(im.id):S.sel.add(im.id); S.lastSel=i; updateSel(); return; }
+  openViewer(i);
+});
+function updateSel(){
+  document.querySelectorAll("#grid .cell").forEach(c=>c.classList.toggle("sel",S.sel.has(S.view[+c.dataset.i]?.id)));
+  $("#selbar").classList.toggle("hidden",!S.sel.size); $("#selCount").textContent=S.sel.size+(S.sel.size===1?" vald":" valda");
+  document.body.classList.toggle("selecting",S.selecting||S.sel.size>0);
+  const d=document.querySelector('#selbar [data-a="del"]'); if(d) d.textContent=S.f.hidden?"Återställ":"Radera";
+}
+function render(){
+  computeView(); renderSide();
+  const inbox=S.f.cat==="inbox"&&S.canEdit;
+  $("#gridwrap").classList.toggle("hidden",inbox); $("#inbox").classList.toggle("hidden",!inbox);
+  if(inbox) renderInbox(); else renderGrid();
+  updateSel();
+}
+
+let tlT; function trackYear(){ clearTimeout(tlT); tlT=setTimeout(()=>{ const hs=[...document.querySelectorAll("#grid .phead")]; if(!hs.length) return; let cur=hs[0];
+  for(const hd of hs){ if(hd.getBoundingClientRect().top<160) cur=hd; else break; } const p=cur.id.slice(2); const y=p==="none"?"none":p.slice(0,4); if(y!==S.tlYear){ S.tlYear=y; renderTimeline(); } },120); }
+$("#gridwrap").addEventListener("scroll",trackYear,{passive:true}); window.addEventListener("scroll",trackYear,{passive:true});
+
+/* ---------- toolbar ---------- */
+let qT; function onQ(v){ clearTimeout(qT); qT=setTimeout(()=>{S.f.q=v.trim();render();},160); }
+$("#q").oninput=e=>{$("#mq").value=e.target.value;onQ(e.target.value)}; $("#mq").oninput=e=>{$("#q").value=e.target.value;onQ(e.target.value)};
+const sz=$("#size"); sz.value=lsGet("ab-size")||220; document.documentElement.style.setProperty("--cell",sz.value+"px");
+sz.oninput=()=>{document.documentElement.style.setProperty("--cell",sz.value+"px");lsSet("ab-size",sz.value);upgradeThumbs();};
+document.documentElement.style.setProperty("--mcols",lsGet("ab-mcols")||3);
+if(lsGet("ab-fill")==="1"){document.body.classList.add("fill");$("#fillBtn").classList.add("on");}
+$("#fillBtn").onclick=()=>{const on=document.body.classList.toggle("fill");$("#fillBtn").classList.toggle("on",on);lsSet("ab-fill",on?"1":"0");};
+$("#selBtn").onclick=()=>{S.selecting=!S.selecting;$("#selBtn").classList.toggle("on",S.selecting);$("#selBtn").textContent=S.selecting?"Klar":"Välj bilder";if(!S.selecting)S.sel.clear();updateSel();};
+$("#playAll").onclick=()=>{ if(S.view.length){ openViewer(0); togglePlay(true);} };
+
+/* ---------- nyp för att zooma rutnätet (iPhone) ---------- */
+(()=>{ let d0=0; const gw=$("#gridwrap"); const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  gw.addEventListener("touchstart",e=>{ if(e.touches.length===2) d0=dist(e.touches); },{passive:true});
+  gw.addEventListener("touchmove",e=>{ if(e.touches.length!==2||!d0) return; const r=dist(e.touches)/d0; let c=+(lsGet("ab-mcols")||3);
+    if(r>1.25&&c>1){ c--; d0=dist(e.touches); } else if(r<0.8&&c<5){ c++; d0=dist(e.touches); } else return;
+    lsSet("ab-mcols",c); document.documentElement.style.setProperty("--mcols",c); upgradeThumbs(); },{passive:true});
+  gw.addEventListener("touchend",()=>{ d0=0; },{passive:true});
+})();
+
+/* ---------- mobile filter sheet ---------- */
+$("#mfilter").onclick=openSheet; $("#mfav").onclick=()=>{S.f.fav=!S.f.fav; if(S.f.fav){S.f.cat="all";S.f.path="";} render();};
+$("#sheet").onclick=e=>{ if(e.target.id==="sheet") closeSheet(); };
+function openSheet(){
+  const f=S.f,c=counts(),p=$("#sheetPane");
+  let h=`<div style="display:flex;justify-content:space-between;align-items:center"><h3>Filter</h3><button class="li" style="width:auto;border:0;color:#6B6863" id="shClear">Rensa</button></div>`;
+  h+=`<div><h4>Personer</h4><div class="pchips">${S.meta.people.map(x=>`<button data-p="${esc(x)}" class="${f.people.has(x)?"on":""}">${esc(x)}</button>`).join("")}</div></div>`;
+  if((S.meta.labels||[]).length) h+=`<div><h4>Taggar</h4><div class="pchips">${S.meta.labels.map(x=>`<button data-l="${esc(x)}" class="${f.labels.has(x)?"on":""}">${esc(x)}</button>`).join("")}</div></div>`;
+  h+=`<div><h4>Tid</h4>${Object.keys(c.years).sort().reverse().map(y=>`<button class="li ${f.year===y?"on":""}" data-y="${y}">${y}<span>${c.years[y].n}</span></button>`).join("")}${c.none?`<button class="li ${f.year==="none"?"on":""}" data-y="none">Utan datum<span>${c.none}</span></button>`:""}</div>`;
+  h+=`<div><h4>Kamera</h4>${Object.keys(c.cams).sort().map(k=>`<button class="li ${f.cam===k?"on":""}" data-c="${esc(k)}">${esc(k)}<span>${c.cams[k]}</span></button>`).join("")}${c.noc?`<button class="li ${f.cam==="none"?"on":""}" data-c="none">Ingen kamera angiven<span>${c.noc}</span></button>`:""}</div>`;
+  h+=`<div><h4>Film</h4>${Object.keys(c.films).sort().map(k=>`<button class="li ${f.film===k?"on":""}" data-fm="${esc(k)}">${esc(k)}<span>${c.films[k]}</span></button>`).join("")}${c.nof?`<button class="li ${f.film==="none"?"on":""}" data-fm="none">Ingen film angiven<span>${c.nof}</span></button>`:""}</div>`;
+  h+=`<div><h4>Bildstorlek</h4><div class="pchips">${[1,2,3,4,5].map(n=>`<button data-cols="${n}" class="${(lsGet("ab-mcols")||"3")==String(n)?"on":""}">${n} i bredd</button>`).join("")}</div></div>`;
+  h+=`<button class="go" id="shGo">Visa ${S.view.length} bilder</button>`;
+  p.innerHTML=h; $("#sheet").classList.add("open");
+  p.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const x=b.dataset.p; f.people.has(x)?f.people.delete(x):f.people.add(x); computeView(); openSheet();});
+  p.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{const x=b.dataset.l; f.labels.has(x)?f.labels.delete(x):f.labels.add(x); computeView(); openSheet();});
+  p.querySelectorAll("[data-y]").forEach(b=>b.onclick=()=>{f.year=f.year===b.dataset.y?null:b.dataset.y;f.month=null;computeView();openSheet();});
+  p.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{f.cam=f.cam===b.dataset.c?null:b.dataset.c;computeView();openSheet();});
+  p.querySelectorAll("[data-fm]").forEach(b=>b.onclick=()=>{f.film=f.film===b.dataset.fm?null:b.dataset.fm;computeView();openSheet();});
+  p.querySelectorAll("[data-cols]").forEach(b=>b.onclick=()=>{lsSet("ab-mcols",b.dataset.cols);document.documentElement.style.setProperty("--mcols",b.dataset.cols);openSheet();upgradeThumbs();});
+  $("#shClear").onclick=()=>{f.people.clear();f.year=null;f.month=null;f.cam=null;f.film=null;f.labels.clear();computeView();openSheet();};
+  $("#shGo").onclick=closeSheet;
+}
+function closeSheet(){ $("#sheet").classList.remove("open"); render(); }
+
+/* ---------- editing (owner) ---------- */
+async function moveTo(ids,path){
+  const fo=folderByPath(path); if(!fo) return alertBar("Hittar inte mappen "+path);
+  const prev=ids.map(id=>{const im=S.images.find(i=>i.id===id); return [im,im&&im.path,im&&im.folder];});
+  for(const [im] of prev) if(im){ im.path=fo.path; im.folder=fo.id; im.cat=topOf(fo.path); } render();
+  try{ const done=await call("moveImages",ids,fo.id); if(done.length<ids.length) alertBar((ids.length-done.length)+" bilder kunde inte flyttas"); else alertBar(`Flyttade ${ids.length} till ${fo.path.split("/").join(" › ")}`); }
+  catch(e){ for(const [im,p,fd] of prev) if(im){ im.path=p; im.folder=fd; im.cat=topOf(p); } render(); alertBar("Kunde inte flytta: "+e.message); }
+}
+async function newFolder(parentPath,thenMove){
+  const name=prompt(parentPath?`Ny mapp i ${parentPath.split("/").join(" › ")}:`:"Namn på den nya mappen:"); if(!name||!name.trim()) return;
+  const parent=parentPath?folderByPath(parentPath):null;
+  try{ const r=await call("createFolder",parent?parent.id:"",name.trim()); const path=(parentPath?parentPath+"/":"")+r.name;
+    if(!folderByPath(path)) S.folders.push({id:r.id,name:r.name,path,parent:r.parent}); indexFolders(); alertBar("Mappen "+r.name+" skapades");
+    if(thenMove) await moveTo(thenMove,path); else render(); }
+  catch(e){ alertBar("Kunde inte skapa mappen: "+e.message); }
+}
+function folderMenuItems(ids){
+  const items=[]; const add=(p,d)=>{ for(const fo of childFolders(p)){ items.push({label:"\u2003".repeat(d)+fo.name,color:d?null:colOf(fo.name),fn:()=>{S.sel.clear();moveTo(ids,fo.path);}}); if(d<3) add(fo.path,d+1);} };
+  add("",0); items.push({label:"+ Ny mapp…",fn:()=>{S.sel.clear();newFolder(S.f.cat==="browse"?S.f.path:"",ids);}}); return items;
+}
+$("#selbar").addEventListener("click",e=>{
+  const a=e.target.closest("button")?.dataset.a; if(!a) return; const ids=[...S.sel], r=e.target.getBoundingClientRect();
+  if(a==="none"){S.sel.clear();updateSel();return;} if(a==="all"){S.view.forEach(im=>S.sel.add(im.id));updateSel();return;}
+  if(a==="cat") menu(r,`Flytta ${ids.length} till`,folderMenuItems(ids));
+  if(a==="people") menu(r,"Vilka är med?",S.meta.people.map(p=>{const all=ids.every(id=>(M(id).people||[]).includes(p));
+    return {label:(all?"✓ ":"")+p,fn:()=>{for(const id of ids){const m=M(id);m.people=m.people||[]; if(all)m.people=m.people.filter(x=>x!==p); else if(!m.people.includes(p))m.people.push(p);} saveMeta();render();}};}));
+  if(a==="date") dateMenu(r,ids);
+  if(a==="share") shareMenu(r,ids);
+  if(a==="tag") menu(r,"Visa även under",CATS.map(c=>{const all=ids.every(id=>(M(id).tags||[]).includes(c)); return {label:(all?"✓ ":"")+c,color:colOf(c),fn:()=>{for(const id of ids){const m=M(id); m.tags=m.tags||[]; if(all) m.tags=m.tags.filter(x=>x!==c); else if(!m.tags.includes(c)) m.tags.push(c);} saveMeta(); render();}};}));
+  if(a==="export"){ exportFiles(ids); return; }
+  if(a==="fav"){ const all=ids.every(isFav); for(const id of ids) if(isFav(id)===all) toggleFav(id,true); alertBar(all?`${ids.length} borttagna från favoriter`:`${ids.length} sparade som favoriter`); return; }
+  if(a==="labels"){ const labs=S.meta.labels||[]; menu(r,"Taggar",[...labs.map(l=>{ const all=ids.every(id=>(M(id).labels||[]).includes(l)); return {label:(all?"✓ ":"")+l,fn:()=>{ for(const id of ids){ const m=M(id); m.labels=m.labels||[]; if(all) m.labels=m.labels.filter(x=>x!==l); else if(!m.labels.includes(l)) m.labels.push(l); if(!m.labels.length) delete m.labels; } saveMeta(); render(); }}; }),{label:"+ Ny tagg…",fn:()=>{ const n=prompt("Namn på den nya taggen:"); if(!n||!n.trim()) return; const l=n.trim(); (S.meta.labels ||= []); if(!S.meta.labels.includes(l)) S.meta.labels.push(l); for(const id of ids){ const m=M(id); m.labels=m.labels||[]; if(!m.labels.includes(l)) m.labels.push(l); } saveMeta(); render(); }}]); return; }
+  if(a==="rot"){ rotateIds(ids); return; }
+  if(a==="del"){ if(S.f.hidden) restoreIds(ids); else confirmDelete(ids); return; }
+  if(a==="film"){ const v=prompt("Film för "+ids.length+" bilder, t.ex. Portra 400 (tomt tar bort):",M(ids[0]).film||""); if(v!==null){ for(const id of ids){ if(v.trim()) M(id).film=v.trim(); else delete M(id).film; } saveMeta(); render(); } }
+  if(a==="cam"){ const v=prompt("Kamera för "+ids.length+" bilder (tomt tar bort):",M(ids[0]).camera||""); if(v!==null){ for(const id of ids){ if(v.trim()) M(id).camera=v.trim(); else delete M(id).camera; } saveMeta(); render(); } }
+});
+let menuEl; function closeMenu(){menuEl?.remove();menuEl=null;}
+function place(el,r){document.body.append(el);el.style.left=Math.max(8,Math.min(r.left,innerWidth-el.offsetWidth-8))+"px";el.style.top=Math.max(8,r.top-el.offsetHeight-8)+"px";}
+function menu(r,hd,items){ closeMenu(); menuEl=document.createElement("div"); menuEl.className="menu"; menuEl.innerHTML=`<div class="hd">${esc(hd)}</div>`;
+  for(const it of items){const b=document.createElement("button"); b.innerHTML=(it.color?`<span class="sw" style="background:${it.color}"></span>`:"")+"<span></span>"; b.lastChild.textContent=it.label; b.onclick=()=>{closeMenu();it.fn();}; menuEl.append(b);} place(menuEl,r); }
+function yearOpts(sel){const now=new Date().getFullYear();let o='<option value="">År</option>';for(let y=now;y>=1950;y--)o+=`<option${sel===String(y)?" selected":""}>${y}</option>`;return o;}
+function monthOpts(sel){return '<option value="">Månad</option>'+MONTHS.map((m,i)=>{const v=String(i+1).padStart(2,"0");return `<option value="${v}"${sel===v?" selected":""}>${cap(m)}</option>`;}).join("");}
+function rollMenu(r,roll){ const ids=S.images.filter(im=>M(im.id).roll===roll).map(im=>im.id); closeMenu(); const m0=M(ids[0]), d=m0.date||"";
+  menuEl=document.createElement("div"); menuEl.className="menu"; menuEl.style.minWidth="280px";
+  menuEl.innerHTML=`<div class="hd">${esc(roll)}: ${ids.length} bilder</div><div class="row"><select id="rmY">${yearOpts(d.slice(0,4))}</select><select id="rmM">${monthOpts(d.slice(5,7))}</select></div><div class="row"><input id="rmC" list="rmCams" placeholder="Kamera" value="${esc(m0.camera||"")}">${dl("rmCams",usedOf("camera"))}</div><div class="row"><input id="rmF" list="rmFilms" placeholder="Film, t.ex. Portra 400" value="${esc(m0.film||"")}">${dl("rmFilms",filmList())}</div><button class="ok" id="rmOk">Spara för hela rullen</button>`;
+  document.body.append(menuEl); menuEl.style.left=Math.min(r.right+8,innerWidth-300)+"px"; menuEl.style.top=Math.max(8,Math.min(r.top-60,innerHeight-menuEl.offsetHeight-8))+"px";
+  $("#rmOk").onclick=()=>{ const y=$("#rmY").value,mo=$("#rmM").value,c=$("#rmC").value.trim(),fm=$("#rmF").value.trim(); for(const id of ids){ const m=M(id); if(y) m.date=y+(mo?"-"+mo:""); else delete m.date; if(c) m.camera=c; else delete m.camera; if(fm) m.film=fm; else delete m.film; } saveMeta(); closeMenu(); alertBar("Sparat för "+ids.length+" bilder"); render(); };
+}
+function dateMenu(r,ids){ closeMenu(); const d=M(ids[0]).date||""; menuEl=document.createElement("div"); menuEl.className="menu";
+  menuEl.innerHTML=`<div class="hd">När togs bilderna?</div><div class="row"><select id="dY">${yearOpts(d.slice(0,4))}</select><select id="dM">${monthOpts(d.slice(5,7))}</select></div><button class="ok" id="dOk">Spara för ${ids.length} bilder</button><button id="dClr">Ta bort datum</button>`;
+  place(menuEl,r);
+  $("#dOk").onclick=()=>{const y=$("#dY").value,m=$("#dM").value;if(!y)return;for(const id of ids)M(id).date=y+(m?"-"+m:"");saveMeta();closeMenu();render();};
+  $("#dClr").onclick=()=>{for(const id of ids)delete M(id).date;saveMeta();closeMenu();render();}; }
+function shareMenu(r,ids){ closeMenu(); menuEl=document.createElement("div"); menuEl.className="menu"; menuEl.style.minWidth="300px";
+  menuEl.innerHTML=`<div class="hd">Kopiera ${ids.length} bilder till en ny mapp i din Drive (Delade urval)</div>
+  <div class="row"><input id="shN" placeholder="Mappens namn, t.ex. Till Instagram"></div>
+  <div class="row"><input id="shE" type="email" placeholder="Dela med e-post (valfritt)"></div>
+  <button class="ok" id="shOk">Skapa mappen</button>`;
+  place(menuEl,r); $("#shN").focus();
+  $("#shOk").onclick=async()=>{ const n=$("#shN").value, em=$("#shE").value; $("#shOk").textContent="Kopierar…"; $("#shOk").disabled=true;
+    try{ const res=await call("shareSelection",ids,n,em); closeMenu(); S.sel.clear(); updateSel();
+      menuEl=document.createElement("div"); menuEl.className="menu"; menuEl.innerHTML=`<div class="hd">Klart: ${res.count} bilder i ”${esc(res.name)}”${res.shared?`, delad med ${esc(res.shared)}`:""}</div><a href="${esc(res.url)}" target="_blank" rel="noopener" style="display:block;padding:8px 10px;color:#6450A1;font-weight:600">Öppna mappen i Drive</a>`;
+      place(menuEl,r); }
+    catch(e){ $("#shOk").textContent="Skapa mappen"; $("#shOk").disabled=false; alertBar("Kunde inte dela: "+e.message); } };
+}
+document.addEventListener("mousedown",e=>{ if(menuEl&&!menuEl.contains(e.target)&&!e.target.closest("#selbar")&&!e.target.closest("#navRolls")) closeMenu(); });
+
+/* ---------- inbox quick sort ---------- */
+function rollKey(im){ return M(im.id).roll || rollOf(im.name); }
+function rollOf(name){ const m=name.match(/R\d-(\d{5})/i)||name.match(/^(\d{6})_/); return m?m[1]:"Okänd rulle"; }
+function renderInbox(){
+  const box=$("#inbox"), list=S.view;
+  if(!list.length){ box.innerHTML='<div class="empty" style="width:100%"><b>Inkorgen är tom</b>Lägg nya skanningar i mappen Inkorg i Google Drive, så dyker de upp här.</div>'; return; }
+  if(S.inboxI>=list.length) S.inboxI=list.length-1;
+  const im=list[S.inboxI], m=M(im.id), roll=rollKey(im), d=m.date||"";
+  const rollCount=list.filter(x=>rollKey(x)===roll).length;
+  box.innerHTML=`<div class="ib-roll"><b>Rulle ${esc(roll)}</b><span style="color:var(--soft);font-size:13px">Samma datum och kamera för hela rullen (${rollCount} bilder):</span>
+    <select id="rY">${yearOpts(d.slice(0,4))}</select><select id="rM">${monthOpts(d.slice(5,7))}</select><input id="rC" list="rCams" placeholder="Kamera" value="${esc(m.camera||"")}">${dl("rCams",usedOf("camera"))}<input id="rF" list="rFilms" placeholder="Film" value="${esc(m.film||"")}">${dl("rFilms",filmList())}<button id="rApply">Använd för alla</button></div>
+    <div class="ib-img"><div style="font-family:var(--title);color:var(--plum-ink)">Bild ${S.inboxI+1} av ${list.length}</div><div class="frame"><img id="ibImg" alt=""></div></div>
+    <div class="ib-side"><div><h3>Var ska bilden ligga?</h3><div class="ib-cats">${CATS.slice(0,9).map((c,i)=>`<button data-cat="${esc(c)}"><kbd>${i+1}</kbd>${esc(c)}</button>`).join("")}<button id="ibOther"><kbd>…</kbd>Annan mapp</button></div></div>
+    <div><h3>Vilka är med?</h3><div class="pchips">${S.meta.people.map(p=>`<button data-p="${esc(p)}" class="${(m.people||[]).includes(p)?"on":""}">${esc(p)}</button>`).join("")}<button id="ibAdd" style="border-style:dashed">+ Person</button></div></div>
+    <div class="ib-row"><button id="ibPrev">Föregående</button><button id="ibSkip">Hoppa över</button></div>
+    <div style="font-size:12px;color:var(--plum)">Tryck 1–9 på tangentbordet för att sortera snabbt.</div></div>`;
+  const img=$("#ibImg"); const set=u=>setSrc(img,im.id,u); if(S.bigs.get(im.id)) set(S.bigs.get(im.id)); else { if(S.thumbs.has(im.id)) set(S.thumbs.get(im.id)); loadBig(im.id).then(u=>{ if(u&&$("#ibImg")===img) set(u); }); }
+  list.slice(S.inboxI+1,S.inboxI+4).forEach(x=>loadBig(x.id));
+  box.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>inboxSort(b.dataset.cat));
+  $("#ibOther").onclick=e=>menu(e.currentTarget.getBoundingClientRect(),"Flytta till",folderMenuItems([im.id]));
+  box.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const p=b.dataset.p;m.people=m.people||[];m.people=m.people.includes(p)?m.people.filter(x=>x!==p):[...m.people,p];saveMeta();renderInbox();});
+  $("#ibAdd").onclick=addPerson; $("#ibPrev").onclick=()=>{S.inboxI=Math.max(0,S.inboxI-1);renderInbox();}; $("#ibSkip").onclick=()=>{S.inboxI=Math.min(list.length-1,S.inboxI+1);renderInbox();};
+  $("#rApply").onclick=()=>{const y=$("#rY").value,mo=$("#rM").value,c=$("#rC").value.trim(),fm=$("#rF").value.trim(); for(const x of list.filter(x=>rollKey(x)===roll)){const mm=M(x.id); if(y) mm.date=y+(mo?"-"+mo:""); if(c) mm.camera=c; if(fm) mm.film=fm;} saveMeta(); alertBar("Sparat för hela rullen"); render();};
+}
+function inboxSort(cat){ const im=S.view[S.inboxI]; if(!im) return; moveTo([im.id],cat); }
+
+/* ---------- viewer / slideshow ---------- */
+function openViewer(i){ S.cur=i; $("#viewer").classList.remove("hidden","clean"); wake(); buildStrip(); show(); }
+function closeViewer(){ togglePlay(false); preQ=[]; resetZ(); $("#viewer").classList.add("hidden"); if(S.gridDirty){ S.gridDirty=false; const y=$("#gridwrap").scrollTop; renderSide(); renderGrid(); $("#gridwrap").scrollTop=y; } }
+const TH=300, TH_HI=480; /* småikoner: låg upplösning för snabb laddning */
+const BIG=Math.min(3200,Math.round(Math.max(screen.width,screen.height)*(window.devicePixelRatio||1)/100)*100);
+/* full-resolution loading: everything in the current selection, nearest first */
+S.inflight=new Map(); let preQ=[],preBusy=0;
+function loadBig(id,urgent){
+  if(S.bigs.get(id)) return Promise.resolve(S.bigs.get(id));
+  if(S.inflight.has(id)) return S.inflight.get(id);
+  const p=call("getThumbs",[id],BIG).then(r=>{ const u=r[id]; if(u) S.bigs.set(id,u); return u; }).catch(()=>null).finally(()=>{ S.inflight.delete(id); loadInfo(); });
+  S.inflight.set(id,p); return p;
+}
+const AROUND=4; /* regel: ladda 4 bilder åt varje håll i full upplösning, glidande när man bläddrar */
+function preloadAround(i){
+  const v=S.view, n=v.length; if(!n) return; const order=[];
+  for(let d=1; d<=AROUND; d++){ order.push(v[(i+d)%n].id); order.push(v[(i-d+n)%n].id); }
+  preQ=[...new Set(order)].filter(id=>!S.bigs.get(id)); pumpPre();
+}
+function pumpPre(){ while(preBusy<3 && preQ.length){ const id=preQ.shift(); if(S.bigs.get(id)||S.inflight.has(id)) continue; preBusy++; loadBig(id).finally(()=>{ preBusy--; pumpPre(); }); } }
+function loadInfo(){ const el=$("#vload"); if(!el) return; if(!preQ.length&&!S.inflight.size){ el.textContent=""; return; } const n=S.view.length, done=S.view.filter(x=>S.bigs.get(x.id)).length; el.textContent=done<n?`Laddar ${done}/${n}`:""; }
+let preT; function schedulePreload(){ clearTimeout(preT); preT=setTimeout(()=>{ if(S.f.cat!=="inbox"&&S.view.length&&S.view.length<=200) preloadAround(0); },1200); }
+const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function slideOut(dir){
+  const big=$("#big"); if(reduceMotion||!dir||!big.src) return;
+  const old=big.cloneNode(); old.removeAttribute("id"); old.className="slide-old";
+  big.parentNode.insertBefore(old,big.nextSibling);
+  old.animate([{transform:"translateX(0)"},{transform:`translateX(${-dir*105}%)`}],{duration:420,easing:"cubic-bezier(.2,.75,.25,1)",fill:"forwards"}).onfinish=()=>old.remove();
+  big.animate([{transform:`translateX(${dir*105}%)`},{transform:"translateX(0)"}],{duration:420,easing:"cubic-bezier(.2,.75,.25,1)"});
+}
+function show(dir){
+  const im=S.view[S.cur]; if(!im) return closeViewer();
+  resetZ(); slideOut(dir);
+  const big=$("#big"), name=im.id;
+  setSrc(big,name,S.bigs.get(name)||S.thumbs.get(name)||"");
+  if(!S.bigs.get(name)) loadBig(name,true).then(u=>{ if(u&&S.view[S.cur]?.id===name) setSrc(big,name,u); });
+  preloadAround(S.cur);
+  $("#vcount").innerHTML=`${S.cur+1}/${S.view.length}<span id="vload"></span>`; loadInfo(); drawWho();
+  document.querySelectorAll("#stripInner img").forEach((s,k)=>s.classList.toggle("cur",k===S.cur));
+  $("#stripInner").children[S.cur]?.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});
+}
+function buildStrip(){ const inner=$("#stripInner"); inner.innerHTML=""; return; /* regel: ingen filmremsa i bildvisaren, helsvart som på iPhone */
+  S.view.forEach((im,k)=>{ const s=document.createElement("img"); s.alt=""; s.dataset.i=k; s.onclick=()=>{const d=k>S.cur?1:-1; if(k!==S.cur){S.cur=k;show(d);}}; const t=S.thumbs.get(im.id); if(t) setSrc(s,im.id,t); else tq.push(im.id); inner.append(s); });
+  pumpThumbs(); $("#strip").style.setProperty("--sw",inner.scrollWidth+"px"); }
+function step(d){ if(!S.view.length) return; S.cur=(S.cur+d+S.view.length)%S.view.length; show(d); }
+function togglePlay(on){ const want=on===undefined?!S.play:on; clearInterval(S.play); S.play=null;
+  if(want){ let waited=0; S.play=setInterval(()=>{ const nx=S.view[(S.cur+1)%S.view.length]; waited+=1000;
+      if(Z.s>1){ waited=0; return; } if(waited>=4000 && (S.bigs.get(nx?.id)||waited>=12000)){ waited=0; step(1); } },1000); } $("#vplay span").textContent=S.play?"Pausa":"Spela"; }
+$("#prev").onclick=()=>step(-1); $("#next").onclick=()=>step(1); $("#vclose").onclick=closeViewer; 
+document.addEventListener("keydown",e=>{
+  if(e.target.matches("input,select,textarea")) return;
+  if(!$("#viewer").classList.contains("hidden")){ if(e.key==="ArrowLeft")step(-1); else if(e.key==="ArrowRight")step(1); else if(e.key==="Escape")closeViewer(); else if(e.key===" "){e.preventDefault();togglePlay();} else if((e.key==="r"||e.key==="R")&&S.canTag) rotateIds([S.view[S.cur].id]); else if(e.key==="f"||e.key==="F") toggleFav(S.view[S.cur].id); else if(e.key==="+"||e.key==="="){ const r=$("#big").getBoundingClientRect(); zoomAt(r.left+r.width/2,r.top+r.height/2,Z.s*1.4); } else if(e.key==="-"){ const r=$("#big").getBoundingClientRect(); zoomAt(r.left+r.width/2,r.top+r.height/2,Z.s/1.4); } else if(e.key==="0") resetZ(); return; }
+  if(S.sel.size&&S.canEdit&&(e.key==="Delete"||e.key==="Backspace")){ e.preventDefault(); confirmDelete([...S.sel]); return; }
+  if(S.f.cat==="inbox"&&S.canEdit&&/^[1-9]$/.test(e.key)&&CATS[+e.key-1]) inboxSort(CATS[+e.key-1]);
+  if(e.key==="Escape"&&S.sel.size){S.sel.clear();updateSel();}
+});
+let tx=null; const st=$("#stage");
+/* regel: som iPhone – svep i sidled byter bild, svep nedåt stänger, tryck döljer/visar knapparna */
+/* ---------- zoom: nyp, dubbeltryck, scrollhjul; dra för att flytta när inzoomad ---------- */
+const Z={s:1,x:0,y:0};
+function applyZ(){ const b=$("#big"); if(Z.s<=1.001){ Z.s=1; Z.x=0; Z.y=0; b.style.transform=""; $("#viewer").classList.remove("zoomed"); return; }
+  const w=b.clientWidth, hh=b.clientHeight; Z.x=Math.min(0,Math.max(w-w*Z.s,Z.x)); Z.y=Math.min(0,Math.max(hh-hh*Z.s,Z.y));
+  b.style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`; $("#viewer").classList.add("zoomed"); }
+function resetZ(){ Z.s=1; applyZ(); }
+function zoomAt(cx,cy,ns){ const r=$("#big").getBoundingClientRect(), b=$("#big"); const ox=cx-(r.left-Z.x), oy=cy-(r.top-Z.y); ns=Math.min(6,Math.max(1,ns));
+  /* punkten under fingret/musen ligger kvar */ const px=(ox-Z.x)/Z.s, py=(oy-Z.y)/Z.s; Z.x=ox-px*ns; Z.y=oy-py*ns; Z.s=ns; applyZ(); }
+let ty=null, tt=0, pinch=null, pan=null, moved=false, lastTapT=0;
+const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+st.addEventListener("touchstart",e=>{ moved=false;
+  if(e.touches.length===2){ pinch={d:dist(e.touches),s:Z.s,cx:(e.touches[0].clientX+e.touches[1].clientX)/2,cy:(e.touches[0].clientY+e.touches[1].clientY)/2}; tx=null; return; }
+  tx=e.touches[0].clientX; ty=e.touches[0].clientY; tt=Date.now(); if(Z.s>1) pan={x:tx,y:ty,zx:Z.x,zy:Z.y}; },{passive:true});
+st.addEventListener("touchmove",e=>{ e.preventDefault();
+  if(pinch&&e.touches.length===2){ moved=true; zoomAt(pinch.cx,pinch.cy,pinch.s*dist(e.touches)/pinch.d); return; }
+  if(pan&&e.touches.length===1){ const dx=e.touches[0].clientX-pan.x, dy=e.touches[0].clientY-pan.y; if(Math.abs(dx)+Math.abs(dy)>4) moved=true; Z.x=pan.zx+dx; Z.y=pan.zy+dy; applyZ(); } },{passive:false});
+st.addEventListener("touchend",e=>{
+  if(pinch){ if(e.touches.length<2) pinch=null; tx=null; return; }
+  if(pan){ pan=null; if(moved){ tx=null; return; } }
+  if(tx===null) return; const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty; tx=null;
+  if(Z.s>1) return;
+  if(dy>90&&Math.abs(dx)<70){ closeViewer(); return; }
+  if(Math.abs(dx)>50) step(dx<0?1:-1); },{passive:true});
+st.addEventListener("click",e=>{ if(e.target.closest("button")) return; if(moved){ moved=false; return; }
+  const now=Date.now();
+  if(now-lastTapT<300){ lastTapT=0; $("#viewer").classList.toggle("clean"); /* dubbeltryck: ångra växlingen och zooma */ if(Z.s>1) resetZ(); else zoomAt(e.clientX,e.clientY,2.5); return; }
+  lastTapT=now; $("#viewer").classList.toggle("clean"); });
+st.addEventListener("wheel",e=>{ if($("#viewer").classList.contains("hidden")) return; e.preventDefault(); zoomAt(e.clientX,e.clientY,Z.s*Math.exp(-e.deltaY*0.0022)); },{passive:false});
+let mpan=null;
+st.addEventListener("mousedown",e=>{ if(Z.s>1&&!e.target.closest("button")){ mpan={x:e.clientX,y:e.clientY,zx:Z.x,zy:Z.y}; e.preventDefault(); } });
+window.addEventListener("mousemove",e=>{ if(!mpan) return; const dx=e.clientX-mpan.x, dy=e.clientY-mpan.y; if(Math.abs(dx)+Math.abs(dy)>3) moved=true; Z.x=mpan.zx+dx; Z.y=mpan.zy+dy; applyZ(); });
+window.addEventListener("mouseup",()=>{ mpan=null; });
+let idleT; function wake(){ const v=$("#viewer"); v.classList.remove("idle"); clearTimeout(idleT); if(!v.classList.contains("hidden")&&matchMedia("(hover:hover)").matches) idleT=setTimeout(()=>v.classList.add("idle"),2500); }
+$("#viewer").addEventListener("mousemove",wake);
+
+/* ---------- save / share ---------- */
+async function getFile(im){ im=im||S.view[S.cur]; const r=await call("getOriginal",im.id);
+  const deg=rotOf(im.id);
+  if(deg){ const u=URL.createObjectURL(r.blob); const out=await rotated(u,deg,true); URL.revokeObjectURL(u); const b=await (await fetch(out)).blob(); return new File([b],r.name.replace(/\.(tiff?|png|jpe?g)$/i,"")+".jpg",{type:"image/jpeg"}); }
+  return new File([r.blob],r.name,{type:r.type}); }
+async function shareOrSave(share){
+  try{ const f=await getFile();
+    if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f]}); return; }catch(e){ if(e.name==="AbortError") return; } }
+    if(!isMobile()){ const a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=f.name; document.body.append(a); a.click(); a.remove(); alertBar("Kopian sparades i Hämtade filer"); return; }
+    $("#saveImg").src=URL.createObjectURL(f); $("#saveMsg").textContent=share?"Håll fingret på bilden och välj Dela.":"Håll fingret på bilden och välj Spara i Bilder.";
+    $("#savepane").classList.remove("hidden");
+  }catch(e){ alertBar("Kunde inte hämta bilden: "+(e.message||e)); }
+}
+$("#msave").onclick=()=>exportFiles([S.view[S.cur].id]); $("#mshare").onclick=()=>exportFiles([S.view[S.cur].id]);
+$("#vexp").onclick=e=>{ e.stopPropagation(); exportFiles([S.view[S.cur].id]); };
+
+/* ---------- exportera ---------- */
+/* regel: hämta originalen först, sedan en knapp som öppnar telefonens delningsmeny (Spara bilder, Instagram m.m.). Max 20 åt gången. */
+const EXPORT_MAX=20;
+async function exportFiles(ids){
+  if(!ids.length) return; if(ids.length>EXPORT_MAX) return alertBar(`Välj högst ${EXPORT_MAX} bilder åt gången`);
+  togglePlay(false);
+  const box=document.createElement("div"); box.id="expbox"; box.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:92;display:grid;place-items:center;padding:16px";
+  const n=ids.length, phone=isMobile()||navigator.maxTouchPoints>1;
+  box.innerHTML=`<div style="background:#F3F2EF;color:#222120;width:min(420px,100%);padding:22px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-family:var(--title);font-size:21px;margin:0">Exportera ${n===1?"bilden":n+" bilder"}</h3><button id="exX" style="border:0;background:none;font-size:22px;padding:4px 8px" aria-label="Stäng">×</button></div>
+    <div style="display:flex;gap:6px;margin:12px 0;overflow:hidden">${ids.slice(0,6).map(id=>`<img data-id="${id}" style="width:58px;height:40px;object-fit:cover;background:#ddd">`).join("")}${n>6?`<span style="align-self:center;color:#6B6863">+${n-6}</span>`:""}</div>
+    <p id="exMsg" style="color:#6B6863;margin:0 0 14px">Hämtar originalen…</p>
+    <button id="exGo" disabled style="width:100%;border:0;background:#6450A1;color:#fff;padding:13px;font-weight:600;opacity:.5">${phone?"Spara i Bilder eller dela":"Ladda ner"}</button></div>`;
+  document.body.append(box); box.querySelectorAll("img[data-id]").forEach(i=>setSrc(i,i.dataset.id,S.thumbs.get(i.dataset.id)));
+  let dead=false; const close=()=>{ dead=true; box.remove(); }; $("#exX").onclick=close; box.onclick=e=>{ if(e.target===box) close(); };
+  const files=[];
+  for(let k=0;k<n;k++){ if(dead) return; $("#exMsg").textContent=`Hämtar original ${k+1} av ${n}…`;
+    const im=S.images.find(x=>x.id===ids[k]); try{ files.push(await getFile(im)); }catch(e){ console.warn(e); } }
+  if(dead) return; if(!files.length){ $("#exMsg").textContent="Kunde inte hämta bilderna. Försök igen."; return; }
+  const canShare=!!(navigator.canShare&&navigator.canShare({files}));
+  $("#exMsg").textContent=canShare?(n===1?"Klart. Välj Spara bild för att lägga den i Bilder, eller Instagram för att lägga upp den.":`Klart. Välj Spara ${files.length} bilder för att lägga dem i Bilder, eller Instagram.`):(files.length<n?`${files.length} av ${n} kunde hämtas.`:"Klart.");
+  const go=$("#exGo"); go.disabled=false; go.style.opacity=1;
+  go.onclick=async()=>{
+    if(canShare){ try{ await navigator.share({files}); close(); }catch(e){ if(e.name!=="AbortError") $("#exMsg").textContent="Delningen avbröts: "+e.message; } return; }
+    if(phone&&files.length===1){ close(); $("#saveImg").src=URL.createObjectURL(files[0]); $("#saveMsg").textContent="Håll fingret på bilden och välj Spara i Bilder."; $("#savepane").classList.remove("hidden"); return; }
+    for(const f of files){ const a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=f.name; document.body.append(a); a.click(); a.remove(); await new Promise(r=>setTimeout(r,250)); }
+    close(); alertBar(files.length===1?"Bilden sparades i Hämtade filer":files.length+" bilder sparades i Hämtade filer"); };
+}
+$("#saveClose").onclick=()=>$("#savepane").classList.add("hidden");
+
+/* ---------- sharing (owner) ---------- */
+async function openSharing(){
+  closeMenu(); const box=document.createElement("div"); box.id="sharebox";
+  box.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:85;display:grid;place-items:center;padding:16px";
+  box.innerHTML=`<div style="background:#F3F2EF;color:#222120;width:min(460px,100%);max-height:90vh;overflow-y:auto;padding:22px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-family:var(--title);font-size:22px;margin:0">Delning</h3><button id="shX" style="border:0;background:none;font-size:22px;padding:4px 8px" aria-label="Stäng">×</button></div>
+    <p style="color:#6B6863;margin:6px 0 16px">Välj vilka mappar en person får se. Personen kan titta och spara bilder, men inte ändra.</p>
+    <div id="shBody">Hämtar…</div></div>`;
+  document.body.append(box); box.onclick=e=>{if(e.target===box)box.remove();}; $("#shX").onclick=()=>box.remove();
+  try{ S.sharing=await call("getSharing"); drawSharing(""); }catch(e){ $("#shBody").textContent="Kunde inte hämta delningen: "+e.message; }
+}
+function drawSharing(email){
+  const sh=S.sharing||[], people=[...new Set(sh.flatMap(f=>f.viewers))].sort();
+  const em=(email||"").toLowerCase();
+  $("#shBody").innerHTML=`${people.length?`<div style="font-size:12px;font-weight:600;color:#6B6863;margin-bottom:6px">Delas med</div>${people.map(p=>`<button class="shP" data-e="${esc(p)}" style="display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #E2E2DE;background:${p===em?"#E8E6E1":"none"};padding:10px 4px"><b>${esc(p)}</b><br><span style="color:#6B6863;font-size:13px">${esc(sh.filter(f=>f.viewers.includes(p)).map(f=>f.name).join(", "))}</span></button>`).join("")}`:""}
+    <div style="font-size:12px;font-weight:600;color:#6B6863;margin:16px 0 6px">E-post</div>
+    <input id="shEm" type="email" value="${esc(em)}" placeholder="namn@gmail.com" style="width:100%;border:1px solid #D8D5CF;padding:10px;background:#fff">
+    <div style="font-size:12px;font-weight:600;color:#6B6863;margin:16px 0 6px">Mappar personen får se</div>
+    ${sh.map(f=>`<label style="display:flex;align-items:center;gap:10px;padding:8px 2px"><input type="checkbox" class="shC" value="${f.id}" ${em&&f.viewers.includes(em)?"checked":""} style="width:18px;height:18px;accent-color:#6450A1"><span class="sw" style="background:${colOf(f.name)};outline:0"></span>${esc(f.name)}</label>`).join("")}
+    <button id="shSave" style="width:100%;margin-top:14px;border:0;background:#6450A1;color:#fff;padding:13px;font-weight:600">Spara delning</button>
+    <p style="color:#6B6863;font-size:12px;margin:10px 0 0">Google mejlar personen när en mapp delas. Bocka ur allt och spara för att sluta dela.</p>`;
+  document.querySelectorAll(".shP").forEach(b=>b.onclick=()=>drawSharing(b.dataset.e));
+  $("#shSave").onclick=async()=>{ const e=$("#shEm").value.trim(); const ids=[...document.querySelectorAll(".shC:checked")].map(c=>c.value);
+    if(!e) return alertBar("Skriv en e-postadress");
+    $("#shSave").textContent="Sparar…"; $("#shSave").disabled=true;
+    try{ S.sharing=await call("setSharing",e,ids); alertBar(ids.length?`Delat med ${e}`:`Slutat dela med ${e}`); drawSharing(e); }
+    catch(err){ alertBar("Kunde inte spara: "+err.message); $("#shSave").textContent="Spara delning"; $("#shSave").disabled=false; } };
+}
+
+/* ---------- vrida bilder ---------- */
+/* regel: vridningen sparas i arkivet (rot = 90/180/270 medurs). Originalfilen rörs aldrig; sparade/delade kopior vrids. */
+const rotCache=new Map();
+function rotOf(id){ return ((M(id).rot||0)%360+360)%360; }
+function rotated(u,deg,hq){ if(!deg||!u) return Promise.resolve(u); const k=deg+"|"+u; if(!hq&&rotCache.has(k)) return rotCache.get(k);
+  const p=new Promise(res=>{ const i=new Image(); i.onload=()=>{ const c=document.createElement("canvas"), sw=deg%180!==0, w=i.naturalWidth, hh=i.naturalHeight;
+      c.width=sw?hh:w; c.height=sw?w:hh; const x=c.getContext("2d"); x.translate(c.width/2,c.height/2); x.rotate(deg*Math.PI/180); x.drawImage(i,-w/2,-hh/2); try{ res(c.toDataURL("image/jpeg",hq?.95:.9)); }catch(e){ res(u); } };
+    i.onerror=()=>res(u); i.src=u; });
+  if(!hq&&u.length<400000){ rotCache.set(k,p); if(rotCache.size>600) rotCache.delete(rotCache.keys().next().value); } return p; }
+function setSrc(el,id,u){ if(!el) return; const d=rotOf(id); if(!u){ el.removeAttribute("src"); return; } if(!d){ el.dataset.tok=""; el.src=u; return; }
+  const tok=d+"|"+u.length+"|"+u.slice(-24); el.dataset.tok=tok; rotated(u,d).then(r=>{ if(el.dataset.tok===tok) el.src=r; }); }
+function rotateIds(ids){
+  for(const id of ids){ const m=M(id), r=(rotOf(id)+90)%360; if(r) m.rot=r; else delete m.rot; }
+  saveMeta(); const set=new Set(ids);
+  S.view.forEach((im,i)=>{ if(!set.has(im.id)) return; const t=S.thumbs.get(im.id); if(t){ setSrc(document.querySelector(`#grid .cell[data-i="${i}"] img`),im.id,t); setSrc(document.querySelector(`#stripInner img[data-i="${i}"]`),im.id,t); } });
+  const cur=S.view[S.cur]; if(cur&&set.has(cur.id)&&!$("#viewer").classList.contains("hidden")) setSrc($("#big"),cur.id,S.bigs.get(cur.id)||S.thumbs.get(cur.id));
+  const ib=$("#ibImg"); if(ib&&S.f.cat==="inbox"){ const list=S.images.filter(x=>x.cat==="Osorterade"), im=list[S.inboxI]; if(im&&set.has(im.id)) setSrc(ib,im.id,S.bigs.get(im.id)||S.thumbs.get(im.id)); }
+}
+function setRotating(on){ S.rotating=on; document.body.classList.toggle("rotating",on); $("#rotbar").classList.toggle("hidden",!on); $("#rotBtn").classList.toggle("on",on); $("#rotBtn").textContent=on?"Klar":"Vrid bilder";
+  if(on&&S.selecting){ S.selecting=false; S.sel.clear(); $("#selBtn").textContent="Välj bilder"; $("#selBtn").classList.remove("on"); updateSel(); } }
+$("#rotBtn").onclick=()=>setRotating(!S.rotating); $("#mrot").onclick=()=>setRotating(!S.rotating); $("#rotDone").onclick=()=>setRotating(false);
+$("#msel").onclick=()=>{ setRotating(false); $("#selBtn").click(); $("#msel").textContent=S.selecting?"Klar":"Välj"; };
+function drawWho(){ const im=S.view[S.cur]; if(!im) return; const ps=M(im.id).people||[]; $("#vwho").textContent=ps.length?ps.join(", "):(S.canTag?"+ Vem är med?":""); $("#vfav").classList.toggle("on",isFav(im.id)); }
+$("#vfav").onclick=e=>{ e.stopPropagation(); toggleFav(S.view[S.cur].id); };
+$("#vwho").onclick=e=>{ if(!S.canTag) return; e.stopPropagation(); const im=S.view[S.cur], r=e.currentTarget.getBoundingClientRect();
+  menu(r,"Vem är med?",S.meta.people.map(p=>{ const on=(M(im.id).people||[]).includes(p); return {label:(on?"✓ ":"")+p,fn:()=>{ const m=M(im.id); m.people=m.people||[]; if(on) m.people=m.people.filter(x=>x!==p); else m.people.push(p); if(!m.people.length) delete m.people; saveMeta(); drawWho(); S.gridDirty=true; }}; })); };
+$("#vrot").onclick=e=>{ e.stopPropagation(); rotateIds([S.view[S.cur].id]); };
+
+/* ---------- favoriter ---------- */
+/* regel: favoriter är personliga; varje användare har sina egna (sparas med e-postadressen) */
+function isFav(id){ const f=(S.meta.images[key(id)]||{}).fav; return !!(f&&f.includes(S.me)); }
+function toggleFav(id,quiet){ const m=M(id); m.fav=m.fav||[]; const on=m.fav.includes(S.me); if(on) m.fav=m.fav.filter(x=>x!==S.me); else m.fav.push(S.me); if(!m.fav.length) delete m.fav;
+  if(S.canTag) saveMeta(); else { lsSet("ab-fav",JSON.stringify(S.images.filter(x=>isFav(x.id)).map(x=>x.name))); }
+  const i=S.view.findIndex(x=>x.id===id); document.querySelector(`#grid .cell[data-i="${i}"] .fav`)?.classList.toggle("on",!on);
+  if(!$("#viewer").classList.contains("hidden")) $("#vfav").classList.toggle("on",!on);
+  $("#nFav").textContent=S.images.filter(im=>isFav(im.id)).length;
+  if(S.f.fav&&on&&$("#viewer").classList.contains("hidden")){ const y=$("#gridwrap").scrollTop; render(); $("#gridwrap").scrollTop=y; } else if(S.f.fav&&on) S.gridDirty=true;
+  if(!quiet) alertBar(on?"Borttagen från favoriter":"Sparad som favorit"); }
+
+/* ---------- taggruta ---------- */
+function openTagger(id){
+  const im=S.images.find(x=>x.id===id); if(!im) return; let changed=false;
+  const box=document.createElement("div"); box.id="tagbox"; box.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:86;display:grid;place-items:center;padding:12px";
+  const chip=(on,lbl,attr,color)=>`<button ${attr} style="border:1px solid ${on?"#6450A1":"#D8D5CF"};background:${on?"#6450A1":"#fff"};color:${on?"#fff":"#222120"};padding:8px 12px;font-size:14px;display:inline-flex;align-items:center;gap:6px">${color?`<span style="width:10px;height:10px;background:${color}"></span>`:""}${esc(lbl)}</button>`;
+  const H=t=>`<div style="font-size:12px;font-weight:600;color:#6B6863;margin:14px 0 6px">${t}</div>`;
+  const draw=()=>{ const m=M(id), top=topOf(im.path), ex=extraCats(im), ppl=m.people||[], tags=m.tags||[];
+    box.innerHTML=`<div style="background:#F3F2EF;color:#222120;width:min(520px,100%);max-height:94vh;overflow-y:auto;padding:18px 20px 20px">
+      <div style="display:flex;gap:12px;align-items:center"><img id="tgImg" alt="" style="width:120px;height:80px;object-fit:contain;background:#ddd;flex:none"><div style="flex:1;min-width:0"><div style="font-family:var(--title);font-weight:700;font-size:18px">${esc(label(im.name))}</div><div style="color:#6B6863;font-size:12px;overflow:hidden;text-overflow:ellipsis">${esc(im.path.split("/").join(" › "))}</div></div><button id="tgX" style="border:0;background:none;font-size:24px;padding:4px 8px;align-self:flex-start" aria-label="Stäng">×</button></div>
+      ${H("Vem är med?")}<div style="display:flex;flex-wrap:wrap;gap:6px">${S.meta.people.map(p=>chip(ppl.includes(p),p,`data-p="${esc(p)}"`)).join("")}<span style="display:inline-flex"><input id="tgNew" placeholder="Ny person" style="width:110px;border:1px dashed #B9B5AE;padding:8px;background:#fff"><button id="tgNewOk" style="border:1px solid #D8D5CF;background:#fff;padding:8px 10px">+</button></span></div>
+      ${H("Taggar")}<div style="display:flex;flex-wrap:wrap;gap:6px">${(S.meta.labels||[]).map(l=>chip((m.labels||[]).includes(l),l,`data-lb="${esc(l)}"`)).join("")}<span style="display:inline-flex"><input id="tgNewL" placeholder="Ny tagg" style="width:110px;border:1px dashed #B9B5AE;padding:8px;background:#fff"><button id="tgNewLOk" style="border:1px solid #D8D5CF;background:#fff;padding:8px 10px">+</button></span></div>
+      ${S.canEdit?H("Kategori (mappen bilden ligger i)"):""}${S.canEdit?`<div style="display:flex;flex-wrap:wrap;gap:6px">${CATS.map(c=>chip(c===top,c,`data-cat="${esc(c)}"`,colOf(c))).join("")}</div>`:""}
+      ${H("Visas även under")}<div style="display:flex;flex-wrap:wrap;gap:6px">${CATS.filter(c=>c!==top).map(c=>{ const auto=c==="Familj"&&ex.has(c)&&!tags.includes(c); return chip(ex.has(c),c+(auto?" (automatiskt)":""),`data-tag="${esc(c)}"${auto?" disabled":""}`,colOf(c)); }).join("")}</div>
+      <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap"><button id="tgFav" style="border:1px solid #D8D5CF;background:#fff;padding:10px 14px;color:${isFav(id)?"#E31F26":"#222120"}">${isFav(id)?"♥ Favorit":"♡ Favorit"}</button><button id="tgRot" style="border:1px solid #D8D5CF;background:#fff;padding:10px 14px">Vrid 90°</button>${S.canEdit?`<button id="tgDel" style="border:1px solid #A84222;background:#fff;color:#A84222;padding:10px 14px">${m.hidden?"Återställ":"Radera"}</button>`:""}<span style="flex:1"></span><button id="tgOk" style="border:0;background:#6450A1;color:#fff;padding:10px 22px;font-weight:600">Klar</button></div></div>`;
+    setSrc($("#tgImg"),id,S.bigs.get(id)||S.thumbs.get(id));
+    box.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ const p=b.dataset.p, m=M(id); m.people=m.people||[]; if(m.people.includes(p)) m.people=m.people.filter(x=>x!==p); else m.people.push(p); if(!m.people.length) delete m.people; changed=true; saveMeta(); draw(); });
+    const addNew=()=>{ const n=$("#tgNew").value.trim(); if(!n) return; if(!S.meta.people.includes(n)) S.meta.people.push(n); const m=M(id); m.people=m.people||[]; if(!m.people.includes(n)) m.people.push(n); changed=true; saveMeta(); draw(); };
+    $("#tgNewOk").onclick=addNew; $("#tgNew").onkeydown=e=>{ if(e.key==="Enter") addNew(); };
+    box.querySelectorAll("[data-cat]").forEach(b=>b.onclick=async()=>{ const c=b.dataset.cat; if(c===topOf(im.path)) return; const m=M(id); if(m.tags) { m.tags=m.tags.filter(x=>x!==c); if(!m.tags.length) delete m.tags; } changed=true; await moveTo([id],c); draw(); });
+    box.querySelectorAll("[data-tag]").forEach(b=>b.onclick=()=>{ const c=b.dataset.tag, m=M(id); m.tags=m.tags||[]; if(m.tags.includes(c)) m.tags=m.tags.filter(x=>x!==c); else m.tags.push(c); if(!m.tags.length) delete m.tags; changed=true; saveMeta(); draw(); });
+    $("#tgRot").onclick=()=>{ rotateIds([id]); draw(); };
+    if($("#tgDel")) $("#tgDel").onclick=()=>{ close(); if(M(id).hidden) restoreIds([id]); else confirmDelete([id]); };
+    $("#tgFav").onclick=()=>{ toggleFav(id); changed=true; draw(); };
+    box.querySelectorAll("[data-lb]").forEach(b=>b.onclick=()=>{ const l=b.dataset.lb, m=M(id); m.labels=m.labels||[]; if(m.labels.includes(l)) m.labels=m.labels.filter(x=>x!==l); else m.labels.push(l); if(!m.labels.length) delete m.labels; changed=true; saveMeta(); draw(); });
+    const addL=()=>{ const n=$("#tgNewL").value.trim(); if(!n) return; (S.meta.labels ||= []); if(!S.meta.labels.includes(n)) S.meta.labels.push(n); const m=M(id); m.labels=m.labels||[]; if(!m.labels.includes(n)) m.labels.push(n); changed=true; saveMeta(); draw(); };
+    $("#tgNewLOk").onclick=addL; $("#tgNewL").onkeydown=e=>{ if(e.key==="Enter") addL(); };
+    $("#tgX").onclick=close; $("#tgOk").onclick=close;
+  };
+  const close=()=>{ box.remove(); document.removeEventListener("keydown",esc_); if(changed){ const y=$("#gridwrap").scrollTop; render(); $("#gridwrap").scrollTop=y; } };
+  const esc_=e=>{ if(e.key==="Escape"&&!e.target.matches("input")) close(); };
+  document.addEventListener("keydown",esc_); box.onclick=e=>{ if(e.target===box) close(); };
+  document.body.append(box); draw();
+}
+
+/* ---------- radera ---------- */
+function restoreIds(ids){ for(const id of ids){ delete M(id).hidden; S.sel.delete(id); } saveMeta(); render(); updateSel(); alertBar(ids.length===1?"Bilden är tillbaka":ids.length+" bilder är tillbaka"); }
+/* regel: radera = dölj i appen (hidden i informationen). Inga filer tas bort på Drive eller datorn. */
+function confirmDelete(ids){ if(!ids.length) return;
+  const box=document.createElement("div"); box.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:90;display:grid;place-items:center;padding:16px";
+  const n=ids.length, first=S.images.find(x=>x.id===ids[0]);
+  box.innerHTML=`<div style="background:#F3F2EF;color:#222120;width:min(400px,100%);padding:22px">
+    <h3 style="font-family:var(--title);font-size:21px;margin:0 0 8px">Radera ${n===1?"bilden":n+" bilder"}?</h3>
+    <div style="display:flex;gap:6px;margin-bottom:12px;overflow:hidden">${ids.slice(0,6).map(id=>`<img data-id="${id}" style="width:62px;height:42px;object-fit:cover;background:#ddd">`).join("")}${n>6?`<span style="align-self:center;color:#6B6863">+${n-6}</span>`:""}</div>
+    <p style="color:#6B6863;margin:0 0 18px">${n===1?"Bilden":"Bilderna"} döljs bara i appen. Filerna ligger kvar på Google Drive och på datorn. Du hittar ${n===1?"den":"dem"} under Borttagna och kan återställa när du vill.</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button id="dlNo" style="border:1px solid #D8D5CF;background:#fff;padding:10px 16px">Avbryt</button><button id="dlYes" style="border:0;background:#A84222;color:#fff;padding:10px 16px;font-weight:600">Radera</button></div></div>`;
+  document.body.append(box); box.querySelectorAll("img[data-id]").forEach(i=>setSrc(i,i.dataset.id,S.thumbs.get(i.dataset.id)));
+  const close=()=>box.remove(); $("#dlNo").onclick=close; box.onclick=e=>{ if(e.target===box) close(); };
+  $("#dlYes").onclick=()=>{
+    for(const id of ids){ M(id).hidden=true; S.sel.delete(id); }
+    saveMeta(); close(); const viewerOpen=!$("#viewer").classList.contains("hidden"); render(); updateSel();
+    if(viewerOpen){ if(!S.view.length) closeViewer(); else { S.cur=Math.min(S.cur,S.view.length-1); buildStrip(); show(); } }
+    alertBar(n===1?"Bilden är borttagen ur appen (filen finns kvar)":n+" bilder borttagna ur appen (filerna finns kvar)"); };
+}
+
+/* ---------- lägg till rulle ---------- */
+const FILMS=["Kodak Portra 160","Kodak Portra 400","Kodak Portra 800","Kodak Gold 200","Kodak Ultramax 400","Kodak Ektar 100","Kodak Ektachrome E100","Kodak Tri-X 400","Kodak T-Max 400","Kodak Vision3 250D","Kodak Vision3 500T","CineStill 800T","CineStill 400D","CineStill 50D","Fujifilm 400","Fujifilm 200","Fujifilm C200","Fujifilm Velvia 50","Fujifilm Provia 100F","Ilford HP5 Plus","Ilford FP4 Plus","Ilford Delta 3200","Ilford XP2 Super","Ilford Pan F Plus","Lomography 400","Lomography 800","Harman Phoenix 200"];
+const usedOf=k=>[...new Set(Object.values(S.meta.images).map(m=>m[k]).filter(Boolean))].sort();
+const filmList=()=>[...new Set([...usedOf("film"),...FILMS])];
+const dl=(id,arr)=>`<datalist id="${id}">${arr.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`;
+const SEASONS={"vår":"04","sommar":"07","höst":"10","vinter":"01"};
+function openAddRoll(){
+  const box=document.createElement("div"); box.id="addbox";
+  box.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:85;display:grid;place-items:center;padding:16px";
+  const now=new Date().getFullYear(); const camList=[...new Set(Object.values(S.meta.images).map(m=>m.camera).filter(Boolean))].sort();
+  box.innerHTML=`<div style="background:#F3F2EF;color:#222120;width:min(460px,100%);max-height:92vh;overflow-y:auto;padding:22px">
+   <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-family:var(--title);font-size:22px;margin:0">Lägg till rulle</h3><button id="arX" style="border:0;background:none;font-size:22px;padding:4px 8px" aria-label="Stäng">×</button></div>
+   <p style="color:#6B6863;margin:6px 0 14px">Bilderna hamnar i Inkorgen. Där sorterar du dem, eller så gör Claude det.</p>
+   <label style="display:block;font-size:12px;font-weight:600;color:#6B6863;margin-bottom:6px">Bilder</label>
+   <input id="arF" type="file" accept="image/*,.tif,.tiff" multiple style="width:100%;margin-bottom:8px">
+   <div id="arPrev" style="display:none;margin-bottom:14px"><div style="font-size:12px;color:#6B6863;margin-bottom:6px">Tryck på en bild som ligger fel för att vrida den 90°.</div><div id="arGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;max-height:230px;overflow-y:auto"></div></div>
+   <label style="display:block;font-size:12px;font-weight:600;color:#6B6863;margin-bottom:6px">Rullens namn</label>
+   <input id="arN" placeholder="T.ex. Sommar Skåne, eller labbets nummer" style="width:100%;border:1px solid #D8D5CF;padding:10px;background:#fff;margin-bottom:14px">
+   <label style="display:block;font-size:12px;font-weight:600;color:#6B6863;margin-bottom:6px">Ungefär när togs bilderna?</label>
+   <div style="display:flex;gap:8px;margin-bottom:6px"><select id="arY" style="flex:1;border:1px solid #D8D5CF;padding:9px;background:#fff">${yearOpts(String(now))}</select>
+   <select id="arM" style="flex:1;border:1px solid #D8D5CF;padding:9px;background:#fff"><option value="">Månad eller årstid</option><optgroup label="Årstid"><option value="s:vår">Vår</option><option value="s:sommar">Sommar</option><option value="s:höst">Höst</option><option value="s:vinter">Vinter</option></optgroup><optgroup label="Månad">${MONTHS.map((m,i)=>`<option value="${String(i+1).padStart(2,"0")}">${cap(m)}</option>`).join("")}</optgroup></select></div>
+   <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:14px"><input id="arA" type="checkbox" checked style="accent-color:#6450A1"> Ungefärligt datum</label>
+   <label style="display:block;font-size:12px;font-weight:600;color:#6B6863;margin-bottom:6px">Kamera</label>
+   <input id="arC" list="arCams" placeholder="T.ex. Contax T2" style="width:100%;border:1px solid #D8D5CF;padding:10px;background:#fff;margin-bottom:14px"><datalist id="arCams">${camList.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
+   <label style="display:block;font-size:12px;font-weight:600;color:#6B6863;margin-bottom:6px">Film</label>
+   <input id="arFm" list="arFilms" placeholder="T.ex. Kodak Portra 400" style="width:100%;border:1px solid #D8D5CF;padding:10px;background:#fff;margin-bottom:16px">${dl("arFilms",filmList())}
+   <button id="arGo" style="width:100%;border:0;background:#6450A1;color:#fff;padding:13px;font-weight:600">Ladda upp</button>
+   <div id="arP" style="margin-top:10px;font-size:13px;color:#6B6863"></div></div>`;
+  document.body.append(box); $("#arX").onclick=()=>box.remove();
+  const rots=[]; let urls=[];
+  $("#arF").onchange=()=>{ urls.forEach(u=>URL.revokeObjectURL(u)); const files=[...$("#arF").files]; rots.length=0; files.forEach(()=>rots.push(0));
+    const g=$("#arGrid"); g.innerHTML=""; $("#arPrev").style.display=files.length?"block":"none";
+    urls=files.map(f=>URL.createObjectURL(f));
+    files.slice(0,300).forEach((f,i)=>{ const b=document.createElement("button"); b.type="button"; b.title=f.name;
+      b.style.cssText="border:0;padding:0;background:#ddd;aspect-ratio:1;position:relative;overflow:hidden;cursor:pointer";
+      b.innerHTML=`<img alt="" style="width:100%;height:100%;object-fit:contain;transition:transform .2s"><span style="position:absolute;left:0;right:0;bottom:0;font-size:9px;background:rgba(0,0,0,.45);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 3px">${esc(f.name)}</span>`;
+      const img=b.querySelector("img"); img.src=urls[i]; img.onerror=()=>{ img.remove(); };
+      b.onclick=()=>{ rots[i]=(rots[i]+90)%360; img.style.transform=`rotate(${rots[i]}deg)`; b.style.outline=rots[i]?"2px solid #6450A1":""; };
+      g.append(b); }); }; box.onclick=e=>{ if(e.target===box&&!S.uploading) box.remove(); };
+  $("#arGo").onclick=async()=>{
+    const files=[...$("#arF").files]; if(!files.length) return alertBar("Välj bilder först");
+    const roll=$("#arN").value.trim()||("Rulle "+new Date().toISOString().slice(0,10)); const y=$("#arY").value; let mv=$("#arM").value; let approx=$("#arA").checked; let season="";
+    if(mv.startsWith("s:")){ season=mv.slice(2); mv=SEASONS[season]; approx=true; }
+    const date=y?(y+(mv?"-"+mv:"")):""; const cam=$("#arC").value.trim(), film=$("#arFm").value.trim();
+    S.uploading=true; $("#arGo").disabled=true; let ok=0, fail=0;
+    for(let i=0;i<files.length;i++){ const f=files[i]; $("#arP").textContent=`Laddar upp ${i+1} av ${files.length}: ${f.name}`;
+      try{ const b64=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(",")[1]); r.onerror=rej; r.readAsDataURL(f); });
+        const up=await call("uploadImage",roll,f.name,b64,f.type||"image/jpeg");
+        if(!S.images.some(x=>x.id===up.id)){ S.images.push({id:up.id,name:up.name,folder:up.folder,path:up.path,cat:"Osorterade",t:Date.now()}); S.byId[up.id]=up.name; }
+        if(!S.folders.some(x=>x.path===up.path)) S.folders.push({id:up.folder,name:roll,path:up.path,parent:(folderByPath("Inkorg")||{}).id});
+        const m=M(up.id); m.roll=roll; if(date) m.date=date; if(approx) m.approx=true; else delete m.approx; if(season) m.season=season; if(cam) m.camera=cam; if(film) m.film=film; if(rots[i]) m.rot=rots[i]; ok++;
+      }catch(e){ fail++; console.warn(e); } }
+    saveMeta(); S.uploading=false; indexFolders();
+    $("#arP").textContent=`Klart: ${ok} bilder i Inkorgen`+(fail?`, ${fail} gick inte`:"")+"."; $("#arGo").textContent="Stäng"; $("#arGo").disabled=false; $("#arGo").onclick=()=>{ box.remove(); S.f.cat="inbox"; S.f.path=""; S.inboxI=0; render(); };
+  };
+}
+$("#addRoll").onclick=openAddRoll; $("#maddRoll").onclick=openAddRoll;
+
+/* ---------- toast ---------- */
+let abT; function alertBar(t){ let el=$("#abar"); if(!el){el=document.createElement("div");el.id="abar";el.style.cssText="position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#222120;color:#fff;padding:10px 16px;z-index:95;max-width:90vw";document.body.append(el);} el.textContent=t; el.classList.remove("hidden"); clearTimeout(abT); abT=setTimeout(()=>el.classList.add("hidden"),3200); }
+
+load();
+</script>
+</body>
+</html>
