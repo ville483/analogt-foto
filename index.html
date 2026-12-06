@@ -552,10 +552,10 @@ async function load(){
     const b=$("#loginBtn"); b.classList.remove("hidden"); b.onclick=()=>{ ssS("ab-silent",null); location.href=authUrl(lsG("ab-hint")?"":"select_account"); }; return;
   }
   let cached=null; try{ cached=JSON.parse(lsG("ab-cache")||"null"); }catch(e){}
-  if(cached&&cached.me===lsG("ab-hint")){ try{ applyArchive(cached,false); }catch(e){ cached=null; } }
+  if(cached&&cached.me===lsG("ab-hint")){ try{ if(cached.tl&&Date.now()-(cached.tlTime||0)<2*3600e3) for(const [k,v] of cached.tl) TL.set(k,v); applyArchive(cached,false); }catch(e){ cached=null; } }
   try{
     LISTING=call("loadArchive"); const r=await LISTING;
-    try{ lsS("ab-cache",JSON.stringify(r)); }catch(e){ lsS("ab-cache",null); }
+    try{ lsS("ab-cache",JSON.stringify(Object.assign({},r,{tl:[...TL],tlTime:Date.now()}))); }catch(e){ lsS("ab-cache",null); }
     applyArchive(r,!!cached);
   }catch(e){ if(!cached) $("#loadmsg").textContent="Arkivet kunde inte hämtas: "+(e.message||e); else alertBar("Kunde inte uppdatera från Drive: "+(e.message||e)); }
 }
@@ -727,9 +727,10 @@ let tq=[],tBusy=0;
 S.thsz=new Map();
 function thumbWant(){ const c=document.querySelector("#grid .cell .frame"); const cw=c?c.offsetWidth:(isMobile()?innerWidth/(+(lsGet("ab-mcols")||3)):+sz.value); const w=cw*(window.devicePixelRatio||1); return w>560?TH_HI:TH; }
 function queueThumb(cell){ const im=S.view[+cell.dataset.i]; if(im&&(S.thsz.get(im.id)||0)<thumbWant()) tq.push(im.id); pumpThumbs(); }
+/* regel: varje miniatyr visas så fort den är klar (ingen väntan på resten av gruppen) */
 function pumpThumbs(){
-  while(tBusy<4 && tq.length){ const want=thumbWant(); const ids=[...new Set(tq.splice(0,16))].filter(id=>(S.thsz.get(id)||0)<want); if(!ids.length) continue; tBusy++;
-    call("getThumbs",ids,want).then(r=>{ for(const [id,u] of Object.entries(r)){ if((S.thsz.get(id)||0)>want) continue; S.thumbs.set(id,u); S.thsz.set(id,want); paintThumb(id,u);} }).catch(()=>{}).finally(()=>{tBusy--;pumpThumbs();}); }
+  while(tBusy<16 && tq.length){ const want=thumbWant(); const id=tq.shift(); if((S.thsz.get(id)||0)>=want) continue; tBusy++;
+    thumbUrl(id,want).then(u=>{ if(!u||(S.thsz.get(id)||0)>want) return; S.thumbs.set(id,u); S.thsz.set(id,want); paintThumb(id,u); }).catch(()=>{}).finally(()=>{tBusy--;pumpThumbs();}); }
 }
 let upT; function upgradeThumbs(){ clearTimeout(upT); upT=setTimeout(()=>{ if(thumbWant()>TH) renderGrid(); },400); }
 function paintThumb(id,u){ const i=S.view.findIndex(x=>x.id===id); if(i<0) return;
