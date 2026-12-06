@@ -479,9 +479,12 @@ const BACKEND={
 };
 function call(fn,...a){ return BACKEND[fn]?BACKEND[fn](...a):Promise.reject(new Error("Okänd funktion "+fn)); }
 
-/* ---------- miniatyrer: hämtas direkt från Drive och sparas i telefonens cache ---------- */
-/* regel: småbilder (≤480 px) sparas i webbläsarens cache, så nästa start går snabbt */
-const THUMB_CACHE="ab-thumbs-v1"; let thumbMode=lsG("ab-tmode")||"fetch"; /* fetch = blob via CORS, img = direktlänk */
+/* ---------- miniatyrer: hämtas direkt från Drive och sparas i telefonens minne ---------- */
+/* regel: miniatyrer går via en liten service worker (sw.js) som sparar dem, så nästa start går snabbt */
+const THUMB_CACHE="ab-thumbs-v1";
+const SW_OK=("serviceWorker" in navigator)&&location.protocol==="https:";
+if(SW_OK){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+const swOn=()=>SW_OK&&!!navigator.serviceWorker.controller;
 const urlMem=new Map();
 let LISTING=null; /* pågående hämtning av arkivet; miniatyrlänkarna kommer därifrån */
 async function linkFor(id){
@@ -491,20 +494,35 @@ async function linkFor(id){
   return l;
 }
 const sized=(l,size)=>l.replace(/=s\d+(-[a-z]+)?$/,"")+"=s"+size;
+const ckeyOf=key=>new URL("thumb/"+key,location.href.replace(/[^/]*$/,"")).href;
 async function thumbUrl(id,size){
   const key=id+"_"+size; if(urlMem.has(key)) return urlMem.get(key);
-  const cacheable=size<=600&&("caches" in window);
-  const ckey="https://analogt-foto.cache/"+key;
-  if(cacheable){ try{ const c=await caches.open(THUMB_CACHE); const hit=await c.match(ckey); if(hit){ const u=URL.createObjectURL(await hit.blob()); urlMem.set(key,u); return u; } }catch(e){} }
-  const l=await linkFor(id); if(!l) return null;
-  const src=sized(l,size);
-  if(thumbMode==="fetch"){
-    try{ const r=await fetch(src,{mode:"cors",credentials:"omit"}); if(!r.ok) throw new Error(r.status);
-      const b=await r.blob(); if(cacheable){ try{ const c=await caches.open(THUMB_CACHE); await c.put(ckey,new Response(b,{headers:{"Content-Type":b.type||"image/jpeg"}})); }catch(e){} }
-      const u=URL.createObjectURL(b); urlMem.set(key,u); return u;
-    }catch(e){ if(e instanceof TypeError){ thumbMode="img"; lsS("ab-tmode","img"); } else { TL.delete(id); } }
+  if(swOn()&&size<=600){
+    try{ const c=await caches.open(THUMB_CACHE); if(await c.match(ckeyOf(key))){ const u="t?k="+encodeURIComponent(key); urlMem.set(key,u); return u; } }catch(e){}
+    const l=await linkFor(id); if(!l) return null;
+    const u="t?k="+encodeURIComponent(key)+"&u="+encodeURIComponent(sized(l,size)); urlMem.set(key,u); return u;
   }
-  urlMem.set(key,src); return src;
+  const l=await linkFor(id); if(!l) return null;
+  const src=sized(l,size); urlMem.set(key,src); return src;
+}
+/* en miniatyr som inte gick att ladda (gammal länk): glöm den så att den hämtas på nytt */
+document.addEventListener("error",e=>{ const t=e.target; if(!(t instanceof HTMLImageElement)) return; const m=/[?&]k=([^&]+)/.exec(t.getAttribute("src")||""); if(!m) return; const key=decodeURIComponent(m[1]);
+  urlMem.delete(key); caches.open(THUMB_CACHE).then(c=>c.delete(ckeyOf(key))).catch(()=>{}); },true);
+/* vridna bilder: Drive-länkarna kan inte ritas om i webbläsaren, så vi hämtar originalet och gör en egen vriden kopia */
+const rotMem=new Map();
+function rotFromOriginal(id,deg,size){
+  const key=id+"_"+size+"_r"+deg; if(rotMem.has(key)) return rotMem.get(key);
+  const p=(async()=>{
+    const ck=ckeyOf(key);
+    try{ const c=await caches.open(THUMB_CACHE); const hit=await c.match(ck); if(hit) return URL.createObjectURL(await hit.blob()); }catch(e){}
+    const b=await (await gapi(`files/${id}?alt=media&supportsAllDrives=true`)).blob();
+    const bm=await createImageBitmap(b); const sc=Math.min(1,size/Math.max(bm.width,bm.height)); const w=Math.round(bm.width*sc), hh=Math.round(bm.height*sc);
+    const cv=document.createElement("canvas"), sw=deg%180!==0; cv.width=sw?hh:w; cv.height=sw?w:hh; const x=cv.getContext("2d"); x.translate(cv.width/2,cv.height/2); x.rotate(deg*Math.PI/180); x.drawImage(bm,-w/2,-hh/2);
+    const out=await new Promise(r=>cv.toBlob(r,"image/jpeg",.88));
+    if(size<=600){ try{ const c=await caches.open(THUMB_CACHE); await c.put(ck,new Response(out,{headers:{"Content-Type":"image/jpeg"}})); }catch(e){} }
+    return URL.createObjectURL(out);
+  })();
+  rotMem.set(key,p); p.catch(()=>rotMem.delete(key)); return p;
 }
 /* ===================== slut Drive ===================== */
 
@@ -1067,6 +1085,7 @@ function rotated(u,deg,hq){ if(!deg||!u) return Promise.resolve(u); const k=deg+
     i.onerror=()=>res(u); i.src=u; });
   if(!hq&&u.length<400000){ rotCache.set(k,p); if(rotCache.size>600) rotCache.delete(rotCache.keys().next().value); } return p; }
 function setSrc(el,id,u){ if(!el) return; const d=rotOf(id); if(!u){ el.removeAttribute("src"); return; } if(!d){ el.dataset.tok=""; el.src=u; return; }
+  if(!/^(blob|data):/.test(u)){ const m=/(?:=s|_)(\d+)(?:&|$)/.exec(decodeURIComponent(u)); const size=m?+m[1]:480; const tok="o|"+d+"|"+id+"|"+size; el.dataset.tok=tok; rotFromOriginal(id,d,Math.max(size,300)).then(r=>{ if(el.dataset.tok===tok) el.src=r; }).catch(()=>{ if(el.dataset.tok===tok) el.src=u; }); return; }
   const tok=d+"|"+u.length+"|"+u.slice(-24); el.dataset.tok=tok; rotated(u,d).then(r=>{ if(el.dataset.tok===tok) el.src=r; }); }
 function rotateIds(ids){
   for(const id of ids){ const m=M(id), r=(rotOf(id)+90)%360; if(r) m.rot=r; else delete m.rot; }
